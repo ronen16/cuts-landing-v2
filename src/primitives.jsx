@@ -558,6 +558,9 @@ function Footer() {
         <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, opacity: 0.5 }}>
           © 2026 CUTS. כל הזכויות שמורות.
         </span>
+        <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, opacity: 0.5 }}>
+          סטוליאר רונן (CUTS), עוסק מורשה 206158586 · 054-5511310 · office@cuts.co.il
+        </span>
       </div>
     </footer>);
 
