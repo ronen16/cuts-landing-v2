@@ -137,7 +137,7 @@ const COL = {
   source:   "color_mm28myj7",
 };
 
-function normalizePhone(raw) {
+export function normalizePhone(raw) {
   const digits = String(raw || "").replace(/\D+/g, "");
   if (!digits) return "";
   if (digits.startsWith("972")) return digits;
@@ -197,7 +197,7 @@ function supabaseHeaders(extra) {
 }
 
 // Upsert a lead (idempotent on client_id) and return the stored row (or null).
-async function upsertLead(row) {
+export async function upsertLead(row) {
   if (!supabaseConfigured()) return null;
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/${LEADS_TABLE}?on_conflict=client_id`, {
@@ -221,16 +221,23 @@ async function upsertLead(row) {
 // exactly one lead, but if several still slip through (double-tap that survives
 // across a reload, two devices, a client regression) we must not create a Monday
 // item + fire a WhatsApp for each. Returns true when this phone already produced
-// a Monday item within the last `windowMs`. Note: this can't catch a same-instant
-// burst (none of the racing rows has a monday_item_id yet) — the client-side
-// re-entry guard handles that; this covers duplicates that arrive seconds apart.
-async function phoneRecentlyLanded(phoneNorm, clientId, windowMs = 120000) {
+// a Monday item within the last `windowMs`, or reached Make from the interview page
+// (api/interview-lead.js: Make makes that Monday item, so its row says make_ok).
+// Note: this can't catch a same-instant burst (none of the racing rows has a
+// monday_item_id yet) — the client-side re-entry guard handles that; this covers
+// duplicates that arrive seconds apart.
+export async function phoneRecentlyLanded(phoneNorm, clientId, windowMs = 120000) {
   if (!supabaseConfigured() || !phoneNorm) return false;
+  const since = new Date(Date.now() - windowMs).toISOString();
+  return (await recentLeadWhere(phoneNorm, clientId, since, "monday_item_id=not.is.null")) ||
+    (await recentLeadWhere(phoneNorm, clientId, since, "status=eq.make_ok"));
+}
+
+async function recentLeadWhere(phoneNorm, clientId, since, condition) {
   try {
-    const since = new Date(Date.now() - windowMs).toISOString();
     const q = `${SUPABASE_URL}/rest/v1/${LEADS_TABLE}` +
       `?select=client_id&phone_normalized=eq.${encodeURIComponent(phoneNorm)}` +
-      `&monday_item_id=not.is.null&created_at=gte.${encodeURIComponent(since)}` +
+      `&${condition}&created_at=gte.${encodeURIComponent(since)}` +
       `&client_id=neq.${encodeURIComponent(clientId)}&limit=1`;
     const r = await fetch(q, { headers: supabaseHeaders() });
     if (!r.ok) return false;
@@ -243,7 +250,7 @@ async function phoneRecentlyLanded(phoneNorm, clientId, windowMs = 120000) {
 }
 
 // Best-effort patch of a stored lead after Monday responds.
-async function patchLead(clientId, patch) {
+export async function patchLead(clientId, patch) {
   if (!supabaseConfigured() || !clientId) return;
   try {
     await fetch(`${SUPABASE_URL}/rest/v1/${LEADS_TABLE}?client_id=eq.${encodeURIComponent(clientId)}`, {
