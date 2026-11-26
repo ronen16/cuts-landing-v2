@@ -3476,6 +3476,13 @@ function MiniLeadStripe({ form }) {
               }}
               onFocus={(e) => {e.target.style.borderColor = "var(--accent)";}} />
             
+              <div style={{ flex: "1 1 100%", marginTop: 2 }}>
+                <ConsentCheckbox form={form} />
+                {touched.consent && errors.consent &&
+                <span style={{ color: "#ff8a8a", fontSize: 12, marginTop: 6, display: "block" }}>{errors.consent}</span>
+                }
+              </div>
+
               <button
               type="submit"
               disabled={submitted}
@@ -3497,13 +3504,6 @@ function MiniLeadStripe({ form }) {
 
                 {submitted ? "שולח…" : "שליחה ←"}
               </button>
-
-              <div style={{ flex: "1 1 100%", marginTop: 2 }}>
-                <ConsentCheckbox form={form} />
-                {touched.consent && errors.consent &&
-                <span style={{ color: "#ff8a8a", fontSize: 12, marginTop: 6, display: "block" }}>{errors.consent}</span>
-                }
-              </div>
             </form>
           </div>
         }
