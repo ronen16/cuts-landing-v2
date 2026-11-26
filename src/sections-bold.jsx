@@ -283,7 +283,7 @@ function Hero({ onCTAClick }) {
           </div>
 
           <p style={{
-            fontSize: 13, opacity: 0.5, margin: 0,
+            fontSize: 13, opacity: 0.8, margin: 0,
             display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap",
             justifyContent: "center"
           }}>
