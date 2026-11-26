@@ -908,7 +908,6 @@ function SocialProofSection({ onCTAClick, admin }) {
           50%      { transform: scale(1.14); opacity: 0; }
         }
         .pod-play-btn { transition: transform 0.3s cubic-bezier(0.2,0.8,0.2,1); }
-        .pod-play-ring { animation: vidPlayPulse 2.4s ease-in-out infinite; }
         @container (max-width: 900px) {
           .testimonial-video-scroller > [data-vid-card] {
             flex: 0 0 calc((100% - 20px) / 2) !important;
@@ -4669,70 +4668,63 @@ function Results({ admin }) {
                     border: "none", zIndex: 3, background: "#000"
                   }} />
                 :
-                <React.Fragment>
-                  {hasVideo ?
-                  <img
-                    src={`https://img.youtube.com/vi/${c.youtubeId}/maxresdefault.jpg`}
-                    alt={c.title}
-                    loading="lazy"
-                    onLoad={(e) => {
-                      // YouTube serves a tiny 120x90 grey placeholder (not a
-                      // 404) when a video has no HD thumbnail — fall back to
-                      // hqdefault which always has the real frame.
-                      const im = e.currentTarget;
-                      if (!im.dataset.fb && im.naturalWidth > 0 && im.naturalWidth <= 121) {
-                        im.dataset.fb = "1";
-                        im.src = `https://img.youtube.com/vi/${c.youtubeId}/hqdefault.jpg`;
-                      }
-                    }}
-                    onError={(e) => {
-                      if (!e.currentTarget.dataset.fb) {
-                        e.currentTarget.dataset.fb = "1";
-                        e.currentTarget.src = `https://img.youtube.com/vi/${c.youtubeId}/hqdefault.jpg`;
-                      }
-                    }}
-                    style={{
-                      position: "absolute", inset: 0,
-                      width: "100%", height: "100%",
-                      objectFit: "cover"
-                    }} />
-                  :
-                  <div aria-hidden="true" style={{
+                hasVideo ?
+                <img
+                  src={`https://img.youtube.com/vi/${c.youtubeId}/maxresdefault.jpg`}
+                  alt={c.title}
+                  loading="lazy"
+                  onLoad={(e) => {
+                    // YouTube serves a tiny 120x90 grey placeholder (not a
+                    // 404) when a video has no HD thumbnail — fall back to
+                    // hqdefault which always has the real frame.
+                    const im = e.currentTarget;
+                    if (!im.dataset.fb && im.naturalWidth > 0 && im.naturalWidth <= 121) {
+                      im.dataset.fb = "1";
+                      im.src = `https://img.youtube.com/vi/${c.youtubeId}/hqdefault.jpg`;
+                    }
+                  }}
+                  onError={(e) => {
+                    if (!e.currentTarget.dataset.fb) {
+                      e.currentTarget.dataset.fb = "1";
+                      e.currentTarget.src = `https://img.youtube.com/vi/${c.youtubeId}/hqdefault.jpg`;
+                    }
+                  }}
+                  style={{
                     position: "absolute", inset: 0,
-                    backgroundImage: "radial-gradient(circle at 30% 50%, rgba(255,213,0,0.08), transparent 60%)"
+                    width: "100%", height: "100%",
+                    objectFit: "cover"
                   }} />
-                  }
-
-                  {/* play button */}
-                  <div data-play style={{
+                :
+                <div aria-hidden="true" style={{
                   position: "absolute", inset: 0,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  opacity: 1, zIndex: 2
-                }}>
-                    <div className="pod-play-btn" style={{
-                    position: "relative",
-                    width: 60, height: 60,
-                    background: "var(--accent)",
-                    borderRadius: "50%",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    boxShadow: "0 10px 30px rgba(255,213,0,0.45)"
-                  }}>
-                      <span aria-hidden="true" className="pod-play-ring" style={{
-                      position: "absolute", inset: -8,
-                      borderRadius: "50%",
-                      border: "1.5px solid rgba(255,213,0,0.5)"
-                    }} />
-                      <div style={{
-                      width: 0, height: 0,
-                      borderTop: "10px solid transparent",
-                      borderBottom: "10px solid transparent",
-                      borderLeft: "16px solid #0A0A0A",
-                      transform: "translateX(3px)"
-                    }} />
-                    </div>
-                  </div>
-                </React.Fragment>
+                  backgroundImage: "radial-gradient(circle at 30% 50%, rgba(255,213,0,0.08), transparent 60%)"
+                }} />
                 }
+              </div>
+
+              {/* Play row under the thumbnail, so the button never sits on the
+                  title designed into it. The whole card stays the tap target. */}
+              <div data-play style={{
+                height: 60,
+                display: "flex", alignItems: "center", gap: 12,
+                paddingInline: 16,
+                direction: "rtl"
+              }}>
+                <div className="pod-play-btn" style={{
+                  width: 36, height: 36, flexShrink: 0,
+                  background: "var(--accent)",
+                  borderRadius: "50%",
+                  display: "flex", alignItems: "center", justifyContent: "center"
+                }}>
+                  <div style={{
+                    width: 0, height: 0,
+                    borderTop: "10px solid transparent",
+                    borderBottom: "10px solid transparent",
+                    borderLeft: "16px solid #0A0A0A",
+                    transform: "translateX(3px)"
+                  }} />
+                </div>
+                <span style={{ color: "#fff", fontWeight: 700, fontSize: 16 }}>צפייה בפרק</span>
               </div>
             </div>);
         })}
