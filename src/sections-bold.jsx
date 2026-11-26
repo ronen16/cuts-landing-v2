@@ -6908,7 +6908,7 @@ function InteractiveVerdictOld() {
           border: "1px solid var(--line2)",
           padding: "32px 32px 28px",
           display: "flex", flexDirection: "column",
-          opacity: inView ? 0.78 : 0,
+          opacity: inView ? 1 : 0,
           transform: inView ? "translateY(0)" : "translateY(18px)",
           transition: revealed ? hoverTransition : "opacity 0.6s ease 0.25s, transform 0.7s cubic-bezier(0.2,0.8,0.2,1) 0.25s, border-color 0.4s ease, box-shadow 0.4s ease"
         }}>
@@ -6956,7 +6956,7 @@ function InteractiveVerdictOld() {
             <li key={j} className="verdict-item verdict-item--no" style={{
               display: "flex", alignItems: "start", gap: 12,
               fontSize: 14, lineHeight: 1.5,
-              color: "rgba(255,255,255,0.5)",
+              color: "var(--gray)",
               opacity: inView ? 1 : 0,
               transform: inView ? "translateX(0)" : "translateX(-10px)",
               transition: `opacity 0.5s ease ${0.4 + j * 0.07}s, transform 0.5s ease ${0.4 + j * 0.07}s`,
@@ -6965,7 +6965,7 @@ function InteractiveVerdictOld() {
                 <span aria-hidden="true" className="verdict-item__x" style={{
                 flexShrink: 0, width: 16, height: 16, marginTop: 3,
                 display: "inline-flex", alignItems: "center", justifyContent: "center",
-                color: "rgba(255,255,255,0.4)", fontWeight: 900, fontSize: 13
+                color: "var(--gray)", fontWeight: 900, fontSize: 13
               }}>✗</span>
                 <span className="verdict-item__text">{pt}</span>
               </li>
@@ -7147,7 +7147,6 @@ function InteractiveVerdictOld() {
         }
         .verdict-card--no:hover {
           transform: translateY(-4px) !important;
-          opacity: 1 !important;
           border-color: rgba(255,255,255,0.22) !important;
           box-shadow:
             0 18px 46px -12px rgba(0,0,0,0.6),
