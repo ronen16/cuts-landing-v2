@@ -1403,7 +1403,7 @@ function Guarantee({ onCTAClick }) {
         }
         .guarantee-step__num {
           position: relative; z-index: 1;
-          font-size: 12px; letter-spacing: 0.22em; font-weight: 800;
+          font-size: 12px; font-weight: 800;
           color: var(--accent);
           margin-bottom: 12px;
           display: inline-block;
