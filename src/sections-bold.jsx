@@ -2126,23 +2126,17 @@ function Guarantee({ onCTAClick }) {
           opacity: 0.85;
           animation: arrowSlide 1.8s ease-in-out infinite;
         }
+        /* Plain yellow text, not a slab: a full yellow box on this page means
+           a button, and this one is not clickable. */
         .bonus-card__value-new {
           display: inline-flex;
           align-items: center;
           gap: 8px;
           padding: 10px 20px;
-          background: var(--accent);
-          color: #0A0A0A;
-          border-radius: 12px;
-          font-size: 18px;
+          color: var(--accent);
+          font-size: 24px;
           font-weight: 900;
           letter-spacing: 0.02em;
-          box-shadow: 0 0 28px rgba(255,213,0,0.55);
-          animation: bonusFreePulse 2.4s ease-in-out infinite;
-        }
-        @keyframes bonusFreePulse {
-          0%, 100% { box-shadow: 0 0 20px rgba(255,213,0,0.45); transform: scale(1); }
-          50%      { box-shadow: 0 0 32px rgba(255,213,0,0.7); transform: scale(1.03); }
         }
 
         /* === Bonus TOTAL — value summary === */
@@ -2283,7 +2277,7 @@ function Guarantee({ onCTAClick }) {
           .bonus-card__num-watermark { font-size: 120px; }
           .bonus-card__title { font-size: 17px; }
           .bonus-card__value-num { font-size: 16px; }
-          .bonus-card__value-new { font-size: 14px; padding: 7px 14px; }
+          .bonus-card__value-new { padding: 7px 14px; }
           .bonus-total { padding: 24px 20px 22px; }
           .bonus-total__compare { gap: 16px; }
           .bonus-total__arrow { display: none; }
@@ -2298,10 +2292,7 @@ function Guarantee({ onCTAClick }) {
           }
           .bonus-card__value-arrow { display: none; }
           .bonus-card__value-old { justify-content: center; }
-          .bonus-card__value-new {
-            width: 100%; justify-content: center; padding: 13px; font-size: 17px;
-            box-shadow: 0 8px 24px -6px rgba(255,213,0,0.5);
-          }
+          .bonus-card__value-new { width: 100%; justify-content: center; padding: 13px; }
         }
 
         /* === Refund guarantee — the fine print deletes itself === */
