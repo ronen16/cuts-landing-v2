@@ -1016,7 +1016,7 @@ body.admin-dragging-sections .section-hide-toggle { display: inline-flex; }
   width: 54px; height: 54px; border-radius: 50%;
   background: #FFD500; color: #0A0A0A;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 8px 26px rgba(0,0,0,0.45), 0 0 0 4px rgba(255,213,0,0.18);
+  box-shadow: 0 8px 26px rgba(0,0,0,0.45);
   cursor: pointer; border: none;
   transition: transform 0.2s ease;
 }

@@ -134,28 +134,13 @@ function Hero({ onCTAClick }) {
       overflow: "hidden",
       borderBottom: "1px solid var(--line2)"
     }}>
-      {/* Radial yellow glow */}
-      <div aria-hidden="true" style={{
-        position: "absolute",
-        top: "30%", right: "20%",
-        width: 700, height: 700,
-        background: "radial-gradient(ellipse, rgba(255,213,0,0.10), transparent 65%)",
-        filter: "blur(60px)",
-        pointerEvents: "none",
-        zIndex: 0
-      }} />
+      {/* Was a glow. Kept empty: published text edits find their elements by index. */}
+      <div hidden />
 
       <div className="wrap" style={{ position: "relative", zIndex: 2 }}>
         <div style={{ maxWidth: 1180, margin: "0 auto", textAlign: "center" }}>
           {/* HEADLINE — refined cinematic */}
           <div style={{ position: "relative", margin: "0 auto 32px", maxWidth: 1160, padding: "12px 28px" }}>
-            {/* ambient glow behind headline */}
-            <div aria-hidden="true" style={{
-              position: "absolute", inset: "-40px -20px",
-              background: "radial-gradient(ellipse at 50% 50%, rgba(255,213,0,0.10), transparent 60%)",
-              filter: "blur(30px)", pointerEvents: "none", zIndex: 0
-            }} />
-
 
             <h1 className="display" style={{
               fontSize: "clamp(34px, 4.9cqw, 82px)",
@@ -178,8 +163,7 @@ function Hero({ onCTAClick }) {
                         <span style={{
                           color: "var(--accent)",
                           position: "relative", display: "inline-block",
-                          paddingInline: "0.18em",
-                          textShadow: "0 0 40px rgba(255,213,0,0.45)"
+                          paddingInline: "0.18em"
                         }}>
                           {line.accent}
                           {line.underline !== false &&
@@ -208,8 +192,7 @@ function Hero({ onCTAClick }) {
                 <span style={{
                   color: "var(--accent)",
                   position: "relative", display: "inline-block",
-                  paddingInline: "0.18em",
-                  textShadow: "0 0 40px rgba(255,213,0,0.45)"
+                  paddingInline: "0.18em"
                 }}>
                   כשהוא כבר יודע מי אתם
                   {/* soft underline glow */}
@@ -240,8 +223,7 @@ function Hero({ onCTAClick }) {
                 <span style={{
                   color: "var(--accent)",
                   fontStyle: "italic",
-                  position: "relative", display: "inline-block",
-                  textShadow: "0 0 30px rgba(255,213,0,0.55)"
+                  position: "relative", display: "inline-block"
                 }}>
                   איך מתחילים.
                   {/* underline dash */}
@@ -534,12 +516,8 @@ function SocialProofSection({ onCTAClick, admin }) {
 
   return (
     <section style={{ padding: "76px 0 52px", background: "var(--card)", borderTop: "1px solid var(--line2)", borderBottom: "1px solid var(--line2)", position: "relative", overflow: "hidden" }}>
-      <div aria-hidden="true" style={{
-        position: "absolute", top: "10%", left: "20%",
-        width: 500, height: 500,
-        background: "radial-gradient(ellipse, rgba(255,213,0,0.05), transparent 65%)",
-        filter: "blur(70px)", pointerEvents: "none"
-      }} />
+      {/* Was a glow. Kept empty: published text edits find their elements by index. */}
+      <div hidden />
 
       <div className="wrap" style={{ position: "relative", zIndex: 1 }}>
         <div style={{ textAlign: "center", marginBottom: 64, maxWidth: 900, marginLeft: "auto", marginRight: "auto" }}>
@@ -560,7 +538,6 @@ function SocialProofSection({ onCTAClick, admin }) {
             <span style={{ display: "block", position: "relative" }}>
               <span style={{
                 color: "var(--accent)",
-                textShadow: "0 0 50px rgba(255,213,0,0.45), 0 0 90px rgba(255,213,0,0.2)",
                 position: "relative",
                 display: "inline-block",
                 paddingInline: "0.2em"
@@ -624,7 +601,6 @@ function SocialProofSection({ onCTAClick, admin }) {
             color: canPrev ? "#0A0A0A" : "rgba(255,255,255,0.3)",
             cursor: canPrev ? "pointer" : "not-allowed",
             display: "flex", alignItems: "center", justifyContent: "center",
-            boxShadow: canPrev ? "0 8px 24px rgba(255,213,0,0.3)" : "none",
             transition: "all 0.2s ease"
           }}>
           
@@ -655,7 +631,6 @@ function SocialProofSection({ onCTAClick, admin }) {
             color: canNext ? "#0A0A0A" : "rgba(255,255,255,0.3)",
             cursor: canNext ? "pointer" : "not-allowed",
             display: "flex", alignItems: "center", justifyContent: "center",
-            boxShadow: canNext ? "0 8px 24px rgba(255,213,0,0.3)" : "none",
             transition: "all 0.2s ease"
           }}>
           
@@ -700,7 +675,7 @@ function SocialProofSection({ onCTAClick, admin }) {
               scrollSnapAlign: "start",
               scrollSnapStop: "always",
               border: "1px solid var(--line2)",
-              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.04), 0 10px 30px rgba(0,0,0,0.5), 0 8px 44px rgba(255,213,0,0.09), 0 0 80px rgba(255,213,0,0.045)"
+              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.04), 0 10px 30px rgba(0,0,0,0.5)"
             }}>
 
               {isPlaying &&
@@ -789,8 +764,7 @@ function SocialProofSection({ onCTAClick, admin }) {
                 position: "relative",
                 width: 50, height: 50, borderRadius: "50%",
                 background: "var(--accent)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                boxShadow: "0 10px 30px rgba(255,213,0,0.45)"
+                display: "flex", alignItems: "center", justifyContent: "center"
               }}>
                   <span aria-hidden="true" className="vid-play-ring" style={{
                   position: "absolute", inset: -8,
@@ -823,8 +797,7 @@ function SocialProofSection({ onCTAClick, admin }) {
                 <div style={{ display: "flex", alignItems: "stretch", gap: 13 }}>
                   <span aria-hidden="true" style={{
                   flex: "0 0 4px", borderRadius: 4,
-                  background: "linear-gradient(180deg, var(--accent), rgba(255,213,0,0.3))",
-                  boxShadow: "0 0 16px rgba(255,213,0,0.65)"
+                  background: "linear-gradient(180deg, var(--accent), rgba(255,213,0,0.3))"
                 }} />
                   <div style={{ minWidth: 0 }}>
                     <div className="display" style={{
@@ -854,18 +827,15 @@ function SocialProofSection({ onCTAClick, admin }) {
 
         .vid-nav-btn {
           transform: translateY(-50%);
-          transition: transform 0.2s cubic-bezier(0.2,0.8,0.2,1),
-                      box-shadow 0.2s ease, background 0.2s ease;
+          transition: transform 0.2s cubic-bezier(0.2,0.8,0.2,1), background 0.2s ease;
         }
         @media (hover: hover) and (pointer: fine) {
           .vid-nav-btn:hover {
             transform: translateY(-50%) scale(1.12);
-            box-shadow: 0 12px 30px rgba(255,213,0,0.5);
           }
         }
         .vid-nav-btn:active {
           transform: translateY(-50%) scale(0.84);
-          box-shadow: 0 4px 12px rgba(255,213,0,0.4);
         }
         .vid-nav-btn svg { transition: transform 0.18s ease; }
         .vid-nav-btn.nudge-prev svg { animation: navNudgePrev 0.42s cubic-bezier(0.34,1.56,0.64,1); }
@@ -892,9 +862,7 @@ function SocialProofSection({ onCTAClick, admin }) {
           .vid-card:hover {
             transform: translateY(-5px);
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.05),
-                        0 22px 48px -12px rgba(0,0,0,0.7),
-                        0 14px 60px -6px rgba(255,213,0,0.14),
-                        0 0 110px rgba(255,213,0,0.06);
+                        0 22px 48px -12px rgba(0,0,0,0.7);
           }
           [data-vid-card]:hover .vid-play-btn { transform: scale(1.08); }
           [data-case-card]:hover .pod-play-btn { transform: scale(1.08); }
@@ -1239,7 +1207,6 @@ function CountdownDigit({ value, label }) {
           color: "var(--accent)",
           letterSpacing: "-0.04em",
           fontVariantNumeric: "tabular-nums",
-          textShadow: "0 0 30px rgba(255,213,0,0.3)",
           transform: flipping ? "scale(0.92)" : "scale(1)",
           transition: "transform 0.3s cubic-bezier(0.4,0,0.2,1)",
           zIndex: 2
@@ -1315,14 +1282,8 @@ function Guarantee({ onCTAClick }) {
 
   return (
     <section id="how" ref={sectionRef} style={{ padding: "96px 0", position: "relative", overflow: "hidden" }}>
-      {/* Animated glow */}
-      <div aria-hidden="true" style={{
-        position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)",
-        width: 1100, height: 700,
-        background: "radial-gradient(ellipse, rgba(255,213,0,0.10), transparent 65%)",
-        filter: "blur(100px)", pointerEvents: "none",
-        animation: "guaranteeGlow 6s ease-in-out infinite"
-      }} />
+      {/* Was a glow. Kept empty: published text edits find their elements by index. */}
+      <div hidden />
 
       {/* Subtle grid background */}
       <div aria-hidden="true" style={{
@@ -1334,10 +1295,6 @@ function Guarantee({ onCTAClick }) {
       }} />
 
       <style>{`
-        @keyframes guaranteeGlow {
-          0%, 100% { opacity: 0.7; transform: translate(-50%,-50%) scale(1); }
-          50% { opacity: 1; transform: translate(-50%,-50%) scale(1.05); }
-        }
         @keyframes urgentPulse {
           0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,213,0,0.4); }
           50% { transform: scale(1.04); box-shadow: 0 0 0 8px rgba(255,213,0,0); }
@@ -1345,11 +1302,11 @@ function Guarantee({ onCTAClick }) {
         @keyframes urgentBadgePulse {
           0%, 100% {
             transform: scale(1);
-            box-shadow: 0 0 0 4px rgba(255,213,0,0.18), 0 0 32px rgba(255,213,0,0.45), 0 12px 32px rgba(0,0,0,0.45);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.45);
           }
           50% {
             transform: scale(1.035);
-            box-shadow: 0 0 0 8px rgba(255,213,0,0.0), 0 0 48px rgba(255,213,0,0.6), 0 14px 36px rgba(0,0,0,0.5);
+            box-shadow: 0 14px 36px rgba(0,0,0,0.5);
           }
         }
         @keyframes urgentBadgeShine {
@@ -1387,21 +1344,6 @@ function Guarantee({ onCTAClick }) {
             border-color 0.3s ease,
             box-shadow 0.35s ease;
         }
-        .guarantee-step__glow {
-          position: absolute;
-          top: -40%; right: -25%;
-          width: 80%; height: 120%;
-          background: radial-gradient(ellipse at center, rgba(255,213,0,0.10), transparent 60%);
-          filter: blur(28px);
-          opacity: 0.55;
-          pointer-events: none;
-          transition: opacity 0.45s ease, transform 0.6s ease;
-          z-index: 0;
-        }
-        .guarantee-step:hover .guarantee-step__glow {
-          opacity: 1;
-          transform: translate(-4%, 4%);
-        }
         .guarantee-step__edge {
           position: absolute;
           top: 30px; bottom: 30px; right: 0;
@@ -1409,13 +1351,12 @@ function Guarantee({ onCTAClick }) {
           background: linear-gradient(180deg, transparent, rgba(255,213,0,0.55), transparent);
           opacity: 0.45;
           pointer-events: none;
-          transition: opacity 0.35s ease, width 0.3s ease, box-shadow 0.35s ease;
+          transition: opacity 0.35s ease, width 0.3s ease;
           z-index: 1;
         }
         .guarantee-step:hover .guarantee-step__edge {
           opacity: 1;
           width: 3px;
-          box-shadow: 0 0 18px rgba(255,213,0,0.45);
         }
         .guarantee-step__corner {
           position: absolute;
@@ -1444,7 +1385,6 @@ function Guarantee({ onCTAClick }) {
           left: 50%; bottom: 0;
           width: 0%; height: 2px;
           background: linear-gradient(90deg, transparent, var(--accent), transparent);
-          box-shadow: 0 0 18px rgba(255,213,0,0.6);
           transform: translateX(-50%);
           opacity: 0;
           z-index: 2;
@@ -1459,8 +1399,7 @@ function Guarantee({ onCTAClick }) {
           border-color: var(--accent);
           box-shadow:
             0 18px 50px -10px rgba(0,0,0,0.55),
-            0 0 0 1px rgba(255,213,0,0.35) inset,
-            0 0 60px -10px rgba(255,213,0,0.35);
+            0 0 0 1px rgba(255,213,0,0.35) inset;
         }
         .guarantee-step__num {
           position: relative; z-index: 1;
@@ -1468,7 +1407,6 @@ function Guarantee({ onCTAClick }) {
           color: var(--accent);
           margin-bottom: 12px;
           display: inline-block;
-          text-shadow: 0 0 10px rgba(255,213,0,0.25);
         }
         .guarantee-step__title {
           position: relative; z-index: 1;
@@ -1530,56 +1468,14 @@ function Guarantee({ onCTAClick }) {
             0 18px 46px -12px rgba(0,0,0,0.6),
             inset 0 0 60px rgba(255,255,255,0.02);
         }
-        /* YES — bright, warm, pulsing glow halo */
+        /* YES — bright and warm */
         .guarantee-row--yes {
           background: linear-gradient(180deg, rgba(255,213,0,0.08), rgba(255,213,0,0.025) 70%, transparent);
           border: 1.5px solid var(--accent);
-          animation: guaranteeYesPulse 4.2s ease-in-out infinite;
         }
         .guarantee-row--yes:hover {
-          animation-play-state: paused;
           transform: translateY(-6px);
-          box-shadow:
-            0 24px 60px -12px rgba(0,0,0,0.55),
-            0 0 80px -8px rgba(255,213,0,0.5),
-            inset 0 0 80px rgba(255,213,0,0.10);
-        }
-        @keyframes guaranteeYesPulse {
-          0%, 100% {
-            box-shadow:
-              0 0 48px rgba(255,213,0,0.20),
-              inset 0 0 60px rgba(255,213,0,0.06);
-          }
-          50% {
-            box-shadow:
-              0 0 64px rgba(255,213,0,0.34),
-              inset 0 0 80px rgba(255,213,0,0.10);
-          }
-        }
-        /* Aurora warm blob (YES only) */
-        .guarantee-row__aurora {
-          position: absolute;
-          top: -40%; right: -25%;
-          width: 90%; height: 140%;
-          background: radial-gradient(
-            ellipse at center,
-            rgba(255,213,0,0.18) 0%,
-            rgba(255,213,0,0.07) 35%,
-            transparent 65%
-          );
-          filter: blur(30px);
-          pointer-events: none;
-          animation: guaranteeAurora 14s linear infinite, guaranteeDrift 5s ease-in-out infinite;
-          z-index: 0;
-        }
-        @keyframes guaranteeAurora {
-          0%   { transform: translate(0%, 0%) rotate(0deg); }
-          50%  { transform: translate(6%, -4%) rotate(180deg); }
-          100% { transform: translate(0%, 0%) rotate(360deg); }
-        }
-        @keyframes guaranteeDrift {
-          0%, 100% { transform: translateY(0); opacity: 0.06; }
-          50%      { transform: translateY(-6px); opacity: 0.12; }
+          box-shadow: 0 24px 60px -12px rgba(0,0,0,0.55);
         }
         /* Sheen sweep */
         .guarantee-row__sheen {
@@ -1649,7 +1545,6 @@ function Guarantee({ onCTAClick }) {
         }
         .guarantee-row--yes:hover .guarantee-row__check {
           opacity: 0.20;
-          filter: drop-shadow(0 0 24px rgba(255,213,0,0.55));
         }
         @keyframes guaranteeCheckTilt {
           from { transform: rotate(-3deg) scale(1); }
@@ -1690,7 +1585,6 @@ function Guarantee({ onCTAClick }) {
         .guarantee-row--yes .guarantee-row__label {
           background: var(--accent);
           color: #0A0A0A;
-          box-shadow: 0 0 24px rgba(255,213,0,0.4);
         }
         .guarantee-row--yes .guarantee-row__label::before {
           content: "✓"; color: #0A0A0A;
@@ -1736,10 +1630,6 @@ function Guarantee({ onCTAClick }) {
           0% { transform: translateX(-100%); }
           100% { transform: translateX(100%); }
         }
-        @keyframes freeBlink {
-          0%, 100% { text-shadow: 0 0 0 rgba(255,213,0,0); }
-          50% { text-shadow: 0 0 16px rgba(255,213,0,0.7); }
-        }
         @keyframes popularSweep {
           0% { left: -50%; }
           100% { left: 150%; }
@@ -1761,8 +1651,8 @@ function Guarantee({ onCTAClick }) {
           100% { width: 100%; }
         }
         @keyframes urgencyDot {
-          0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(255,213,0,0.8); }
-          50% { opacity: 0.4; box-shadow: 0 0 0 rgba(255,213,0,0); }
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.4; }
         }
         @keyframes depleteBar {
           0% { transform: scaleX(1); }
@@ -1796,26 +1686,14 @@ function Guarantee({ onCTAClick }) {
           border-radius: 999px;
           font-weight: 900;
           letter-spacing: 0.04em;
-          box-shadow:
-            0 14px 38px -8px rgba(255,213,0,0.55),
-            inset 0 0 0 2px rgba(0,0,0,0.08);
+          box-shadow: inset 0 0 0 2px rgba(0,0,0,0.08);
           overflow: hidden;
           isolation: isolate;
           animation: weekBannerPulse 2.4s ease-in-out infinite;
         }
         @keyframes weekBannerPulse {
-          0%, 100% {
-            box-shadow:
-              0 14px 32px -10px rgba(255,213,0,0.45),
-              inset 0 0 0 2px rgba(0,0,0,0.08);
-            transform: translateY(0) scale(1);
-          }
-          50% {
-            box-shadow:
-              0 18px 44px -8px rgba(255,213,0,0.75),
-              inset 0 0 0 2px rgba(0,0,0,0.08);
-            transform: translateY(-1px) scale(1.005);
-          }
+          0%, 100% { transform: translateY(0) scale(1); }
+          50% { transform: translateY(-1px) scale(1.005); }
         }
         .week-only-banner__sheen {
           position: absolute;
@@ -1869,7 +1747,6 @@ function Guarantee({ onCTAClick }) {
           font-size: 18px;
           font-weight: 900;
           letter-spacing: 0.18em;
-          text-shadow: 0 0 14px rgba(255,213,0,0.55);
         }
         .week-only-banner__sep {
           font-size: 20px;
@@ -1963,25 +1840,22 @@ function Guarantee({ onCTAClick }) {
             transparent 0%,
             rgba(255,213,0,0.85) 50%,
             transparent 100%);
-          box-shadow: 0 0 14px rgba(255,213,0,0.45);
           opacity: 0.85;
           pointer-events: none;
           z-index: 1;
-          transition: opacity 0.35s ease, left 0.5s ease, right 0.5s ease, box-shadow 0.35s ease;
+          transition: opacity 0.35s ease, left 0.5s ease, right 0.5s ease;
         }
         .bonus-card::before { top: 0; }
         .bonus-card::after  { bottom: 0; }
         .bonus-card:hover {
           transform: translateY(-4px);
           border-color: rgba(255,213,0,0.55);
-          box-shadow: 0 16px 40px -10px rgba(0,0,0,0.55),
-                      0 0 32px -8px rgba(255,213,0,0.3);
+          box-shadow: 0 16px 40px -10px rgba(0,0,0,0.55);
         }
         .bonus-card:hover::before,
         .bonus-card:hover::after {
           opacity: 1;
           left: 4%; right: 4%;
-          box-shadow: 0 0 22px rgba(255,213,0,0.7);
         }
         /* Yellow corner brackets — 4 corners */
         .bonus-card__corner {
@@ -2305,9 +2179,7 @@ function Guarantee({ onCTAClick }) {
           opacity: 0;
         }
         .refund[data-in="1"] {
-          animation:
-            refundIn 0.7s cubic-bezier(0.2,0.8,0.2,1) 0.15s forwards,
-            refundPanelGlow 4.2s ease-in-out 1.6s infinite;
+          animation: refundIn 0.7s cubic-bezier(0.2,0.8,0.2,1) 0.15s forwards;
         }
         /* Oversized ghost shield — the same trick the yes/no cards use with
            their giant check and cross, so the panel reads as part of the set. */
@@ -2320,19 +2192,6 @@ function Guarantee({ onCTAClick }) {
           opacity: 0.05;
           pointer-events: none;
           z-index: 0;
-        }
-        .refund__halo {
-          position: absolute;
-          left: 50%; top: 34%;
-          width: 520px; height: 190px;
-          transform: translate(-50%, -50%);
-          background: radial-gradient(ellipse at center, rgba(255,213,0,0.16), transparent 70%);
-          filter: blur(8px);
-          pointer-events: none;
-          z-index: 0;
-        }
-        .refund[data-in="1"] .refund__halo {
-          animation: refundHalo 4.5s ease-in-out 1.4s infinite;
         }
         .refund__corner {
           position: absolute;
@@ -2356,7 +2215,6 @@ function Guarantee({ onCTAClick }) {
           margin: 0 auto 18px;
           color: var(--accent);
           opacity: 0;
-          filter: drop-shadow(0 0 18px rgba(255,213,0,0.5));
         }
         .refund[data-in="1"] .refund__icon {
           animation: refundIconIn 0.55s cubic-bezier(0.2,0.9,0.3,1.4) 0.4s forwards;
@@ -2401,7 +2259,6 @@ function Guarantee({ onCTAClick }) {
         .refund__accent {
           display: block;
           color: var(--accent);
-          text-shadow: 0 0 44px rgba(255,213,0,0.55), 0 0 90px rgba(255,213,0,0.22);
         }
         /* Both lines share one grid cell so the swap never shifts the layout. */
         .refund__swap {
@@ -2464,10 +2321,6 @@ function Guarantee({ onCTAClick }) {
           from { opacity: 0; transform: translateY(16px); }
           to   { opacity: 1; transform: none; }
         }
-        @keyframes refundPanelGlow {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(255,213,0,0); }
-          50%      { box-shadow: 0 22px 70px -24px rgba(255,213,0,0.45); }
-        }
         @keyframes refundIconIn {
           from { opacity: 0; transform: translateY(10px) scale(0.8); }
           to   { opacity: 1; transform: none; }
@@ -2479,10 +2332,6 @@ function Guarantee({ onCTAClick }) {
         @keyframes refundStamp {
           0%   { opacity: 0; transform: scale(1.25); }
           100% { opacity: 1; transform: scale(1); }
-        }
-        @keyframes refundHalo {
-          0%, 100% { opacity: 0.55; }
-          50%      { opacity: 1; }
         }
         @keyframes refundFine {
           0%   { opacity: 0; transform: translateY(0); }
@@ -2514,7 +2363,6 @@ function Guarantee({ onCTAClick }) {
         }
         @media (prefers-reduced-motion: reduce) {
           .refund, .refund[data-in="1"] { opacity: 1; animation: none; }
-          .refund[data-in="1"] .refund__halo { animation: none; }
           .refund__icon, .refund[data-in="1"] .refund__icon { animation: none; opacity: 1; }
           .refund[data-in="1"] .refund__crest,
           .refund[data-in="1"] .refund__crestInner,
@@ -2540,7 +2388,7 @@ function Guarantee({ onCTAClick }) {
             background: "var(--accent)",
             color: "#0A0A0A",
             borderRadius: 999,
-            boxShadow: "0 0 0 4px rgba(255,213,0,0.18), 0 0 32px rgba(255,213,0,0.45), 0 12px 32px rgba(0,0,0,0.45)",
+            boxShadow: "0 12px 32px rgba(0,0,0,0.45)",
             overflow: "hidden",
             isolation: "isolate"
           }}>
@@ -2578,7 +2426,6 @@ function Guarantee({ onCTAClick }) {
             <span style={{ display: "block", position: "relative", marginTop: 6 }}>
               <span style={{
                 color: "var(--accent)",
-                textShadow: "0 0 50px rgba(255,213,0,0.45), 0 0 90px rgba(255,213,0,0.2)",
                 position: "relative",
                 display: "inline-block"
               }}>
@@ -2623,7 +2470,6 @@ function Guarantee({ onCTAClick }) {
             className="guarantee-step"
             style={{ ["--step-delay"]: `${i * 0.7}s`, textAlign: "right" }}
           >
-              <span aria-hidden="true" className="guarantee-step__glow" />
               <span aria-hidden="true" className="guarantee-step__edge" />
               <span aria-hidden="true" className="guarantee-step__corner guarantee-step__corner--tr" />
               <span aria-hidden="true" className="guarantee-step__corner guarantee-step__corner--bl" />
@@ -2658,7 +2504,6 @@ function Guarantee({ onCTAClick }) {
           }].
           map((row, i) =>
           <div key={i} className={`guarantee-row guarantee-row--${row.kind}`} style={{ ["--row-delay"]: `${i * 0.6}s` }}>
-              {row.kind === "yes" && <span aria-hidden="true" className="guarantee-row__aurora" />}
               <span aria-hidden="true" className={`guarantee-row__sheen guarantee-row__sheen--${row.kind}`} />
               <span aria-hidden="true" className="guarantee-row__corner guarantee-row__corner--tr" />
               <span aria-hidden="true" className="guarantee-row__corner guarantee-row__corner--bl" />
@@ -2799,7 +2644,6 @@ function Guarantee({ onCTAClick }) {
           {/* Refund guarantee — the fine print strikes itself out and is
               replaced by the plain promise. Answers the countdown's urgency. */}
           <div className="refund" data-in={inView ? "1" : "0"}>
-            <span aria-hidden="true" className="refund__halo" />
             <svg aria-hidden="true" className="refund__watermark" viewBox="0 0 24 24"
               fill="none" stroke="currentColor" strokeWidth="0.6" strokeLinecap="round" strokeLinejoin="round">
               <path d={SHIELD_OUTER} />
@@ -2858,9 +2702,7 @@ function Guarantee({ onCTAClick }) {
             }}>
               ההטבה נגמרת ברגע שהשעון מגיע <span style={{
                 color: "var(--accent)",
-                fontWeight: 900,
-                animation: "freeBlink 1.8s ease-in-out infinite",
-                textShadow: "0 0 16px rgba(255,213,0,0.5)"
+                fontWeight: 900
               }}>לאפס</span>.
             </div>
 
@@ -3002,8 +2844,7 @@ function ConsentCheckbox({ form }) {
             border: checked
               ? "1.5px solid var(--accent)"
               : `1.5px solid ${err ? "rgba(255,120,120,0.6)" : "rgba(255,255,255,0.22)"}`,
-            boxShadow: checked ? "0 0 0 4px rgba(255,213,0,0.14)" : "none",
-            transition: "background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease"
+            transition: "background 0.18s ease, border-color 0.18s ease"
           }}>
           <svg
             width="12" height="12" viewBox="0 0 24 24" fill="none"
@@ -3065,13 +2906,8 @@ function StudioBookingLead({ form }) {
         pointerEvents: "none"
       }} />
 
-      {/* yellow ambient glow */}
-      <div aria-hidden="true" style={{
-        position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)",
-        width: 800, height: 600,
-        background: "radial-gradient(ellipse, rgba(255,213,0,0.07), transparent 70%)",
-        filter: "blur(80px)", pointerEvents: "none"
-      }} />
+      {/* Was a glow. Kept empty: published text edits find their elements by index. */}
+      <div hidden />
 
       <div className="wrap" style={{ position: "relative", zIndex: 1, maxWidth: 920 }}>
         <div className="studio-card" style={{
@@ -3081,7 +2917,7 @@ function StudioBookingLead({ form }) {
           padding: "44px 48px 40px",
           position: "relative",
           overflow: "hidden",
-          boxShadow: "0 30px 80px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,213,0,0.08)"
+          boxShadow: "0 30px 80px rgba(0,0,0,0.4)"
         }}>
           {/* corner brackets */}
           <span aria-hidden="true" className="studio-corner" style={{
@@ -3107,8 +2943,7 @@ function StudioBookingLead({ form }) {
               width: 72, height: 72, borderRadius: "50%",
               background: "var(--accent)",
               display: "flex", alignItems: "center", justifyContent: "center",
-              margin: "0 auto 20px",
-              boxShadow: "0 10px 30px rgba(255,213,0,0.35)"
+              margin: "0 auto 20px"
             }}>
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12" />
@@ -3140,7 +2975,6 @@ function StudioBookingLead({ form }) {
                   <span style={{
                   width: 7, height: 7, borderRadius: "50%",
                   background: "var(--accent)",
-                  boxShadow: "0 0 10px var(--accent)",
                   animation: "studioRec 1.6s ease-in-out infinite"
                 }} />
                   <span className="mono" style={{
@@ -3291,8 +3125,6 @@ function StudioBookingLead({ form }) {
                   cursor: submitted ? "default" : "pointer",
                   opacity: submitted ? 0.6 : 1,
                   marginTop: 8,
-                  boxShadow: "0 8px 24px rgba(255,213,0,0.3)",
-                  transition: "box-shadow 0.2s ease",
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 10
                 }}>
                 {submitted ? "שולח…" : "קביעת שיחת אבחון ←"}
@@ -3479,7 +3311,6 @@ function MiniLeadStripe({ form }) {
                 cursor: submitted ? "default" : "pointer",
                 opacity: submitted ? 0.6 : 1,
                 whiteSpace: "nowrap",
-                boxShadow: "0 6px 20px rgba(255,213,0,0.25)",
               }}>
 
                 {submitted ? "שולח…" : "שליחה ←"}
@@ -3520,13 +3351,8 @@ function InlineLeadForm({ form }) {
       background: "var(--bg)",
       position: "relative", overflow: "hidden"
     }}>
-      {/* subtle yellow ambient glow */}
-      <div aria-hidden="true" style={{
-        position: "absolute", top: "50%", right: "10%", transform: "translateY(-50%)",
-        width: 480, height: 480,
-        background: "radial-gradient(ellipse, rgba(255,213,0,0.07), transparent 65%)",
-        filter: "blur(60px)", pointerEvents: "none"
-      }} />
+      {/* Was a glow. Kept empty: published text edits find their elements by index. */}
+      <div hidden />
 
       <div className="wrap" style={{ position: "relative", zIndex: 1 }}>
         <div className="cq-stack" style={{
@@ -3543,7 +3369,7 @@ function InlineLeadForm({ form }) {
             }}>
               <span style={{
                 width: 6, height: 6, borderRadius: "50%",
-                background: "var(--accent)", boxShadow: "0 0 10px var(--accent)"
+                background: "var(--accent)"
               }} />
               <span className="mono" style={{
                 fontSize: 12, fontWeight: 700,
@@ -3701,7 +3527,6 @@ function FinalCTA({ form, onCTAClick }) {
                 <span style={{
                   width: 6, height: 6, borderRadius: "50%",
                   background: "var(--accent)",
-                  boxShadow: "0 0 0 4px rgba(255,213,0,0.2)",
                   animation: "ctaPulse 2s ease-in-out infinite"
                 }}></span>
                 מקומות מוגבלים החודש
@@ -3859,8 +3684,8 @@ function FinalCTA({ form, onCTAClick }) {
 
       <style>{`
         @keyframes ctaPulse {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(255,213,0,0.5); transform: scale(1); }
-          50%      { box-shadow: 0 0 0 6px rgba(255,213,0,0); transform: scale(1.15); }
+          0%, 100% { transform: scale(1); }
+          50%      { transform: scale(1.15); }
         }
         @container (max-width: 600px) {
           /* flatten the recap column into the grid so the availability card can
@@ -4049,13 +3874,8 @@ function GuestStrip({ admin }) {
       background: "var(--bg)",
       borderTop: "1px solid var(--line2)"
     }}>
-      <div aria-hidden="true" style={{
-        position: "absolute", top: "30%", left: "50%",
-        transform: "translate(-50%, -50%)",
-        width: 900, height: 400,
-        background: "radial-gradient(ellipse, rgba(255,213,0,0.06), transparent 70%)",
-        pointerEvents: "none", filter: "blur(40px)"
-      }} />
+      {/* Was a glow. Kept empty: published text edits find their elements by index. */}
+      <div hidden />
 
       <div className="wrap guest-heading-wrap" style={{ position: "relative", zIndex: 2, marginBottom: 56 }}>
         <div style={{ textAlign: "center", maxWidth: 1100, marginLeft: "auto", marginRight: "auto" }}>
@@ -4067,7 +3887,6 @@ function GuestStrip({ admin }) {
             <span style={{ opacity: 0.92 }}>כאן אנחנו הופכים </span>
             <span style={{
               color: "var(--accent)",
-              textShadow: "0 0 50px rgba(255,213,0,0.45), 0 0 90px rgba(255,213,0,0.2)",
               position: "relative",
               display: "inline-block"
             }}>
@@ -4226,8 +4045,7 @@ function GuestBottomLine() {
         }} />
         <span className="mono" style={{
           fontSize: 14, fontWeight: 800,
-          color: "var(--accent)",
-          textShadow: "0 0 14px rgba(255,213,0,0.45)"
+          color: "var(--accent)"
         }}>השורה התחתונה</span>
         <span style={{
           display: "inline-block",
@@ -4267,8 +4085,7 @@ function GuestBottomLine() {
         <AnimatedLine inView={inView} delay={980}>
           <span style={{
             color: "var(--accent)",
-            fontWeight: 900,
-            textShadow: "0 0 30px rgba(255,213,0,0.45)"
+            fontWeight: 900
           }}>
             וכדי שתתחילו לבנות אותו כמו שצריך
           </span>
@@ -4277,8 +4094,7 @@ function GuestBottomLine() {
         <AnimatedLine inView={inView} delay={1120}>
           <span className="gbl-uline" style={{
             color: "var(--accent)",
-            fontWeight: 900,
-            textShadow: "0 0 30px rgba(255,213,0,0.45)"
+            fontWeight: 900
           }}>
             הכנו לכם הצעה שלא חוזרת
           </span>
@@ -4294,7 +4110,6 @@ function GuestBottomLine() {
           height: 4px;
           border-radius: 2px;
           background: linear-gradient(90deg, transparent, var(--accent) 10%, var(--accent) 90%, transparent);
-          box-shadow: 0 0 12px rgba(255,213,0,0.6);
         }
       `}</style>
     </div>);
@@ -4529,7 +4344,6 @@ function Results({ admin }) {
             <span className="results-h-line1" style={{ opacity: 0.92 }}>ככה נראים </span>
             <span style={{
               color: "var(--accent)",
-              textShadow: "0 0 50px rgba(255,213,0,0.45), 0 0 90px rgba(255,213,0,0.2)",
               position: "relative",
               display: "inline-block"
             }}>
@@ -4571,7 +4385,6 @@ function Results({ admin }) {
             color: "#0A0A0A",
             cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "center",
-            boxShadow: "0 8px 24px rgba(255,213,0,0.3)",
             transition: "all 0.2s ease"
           }}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -4602,7 +4415,6 @@ function Results({ admin }) {
             color: "#0A0A0A",
             cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "center",
-            boxShadow: "0 8px 24px rgba(255,213,0,0.3)",
             transition: "all 0.2s ease"
           }}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -4668,7 +4480,7 @@ function Results({ admin }) {
                     border: "none", zIndex: 3, background: "#000"
                   }} />
                 :
-                hasVideo ?
+                hasVideo &&
                 <img
                   src={`https://img.youtube.com/vi/${c.youtubeId}/maxresdefault.jpg`}
                   alt={c.title}
@@ -4694,11 +4506,6 @@ function Results({ admin }) {
                     width: "100%", height: "100%",
                     objectFit: "cover"
                   }} />
-                :
-                <div aria-hidden="true" style={{
-                  position: "absolute", inset: 0,
-                  backgroundImage: "radial-gradient(circle at 30% 50%, rgba(255,213,0,0.08), transparent 60%)"
-                }} />
                 }
               </div>
 
@@ -5002,13 +4809,8 @@ function ProblemOld() {
 
   return (
     <section ref={sectionRef} style={{ padding: "96px 0 76px", background: "var(--card)", borderTop: "1px solid var(--line2)", borderBottom: "1px solid var(--line2)", position: "relative", overflow: "hidden" }}>
-      {/* atmospheric red glow — warning tone */}
-      <div aria-hidden="true" style={{
-        position: "absolute", top: "-20%", left: "50%", transform: "translateX(-50%)",
-        width: "60%", height: "60%",
-        background: "radial-gradient(ellipse at center, rgba(239,68,68,0.08) 0%, transparent 70%)",
-        pointerEvents: "none"
-      }} />
+      {/* Was a glow. Kept empty: published text edits find their elements by index. */}
+      <div hidden />
 
       <div className="wrap" style={{ position: "relative" }}>
         {/* Eyebrow tag */}
@@ -5065,7 +4867,6 @@ function ProblemOld() {
           }}>
             <span style={{
               color: "#ef4444",
-              textShadow: "0 0 50px rgba(239,68,68,0.45), 0 0 90px rgba(239,68,68,0.2)",
               position: "relative",
               display: "inline-block",
               paddingInline: "0.2em"
@@ -5127,14 +4928,8 @@ function ProblemOld() {
             transform: inView ? "translateY(0)" : "translateY(28px)",
             transition: `opacity 0.75s ease ${1.0 + i * 0.14}s, transform 0.75s cubic-bezier(0.2,0.8,0.2,1) ${1.0 + i * 0.14}s, border-color 0.3s ease, background 0.3s ease`
           }}>
-              {/* corner glow */}
-              <div aria-hidden="true" style={{
-              position: "absolute", top: "-40%", left: "50%", transform: "translateX(-50%)",
-              width: 320, height: 320,
-              background: "radial-gradient(circle, rgba(239,68,68,0.10), transparent 65%)",
-              pointerEvents: "none", borderRadius: "50%",
-              filter: "blur(8px)"
-            }} />
+              {/* Was a glow. Kept empty: published text edits find their elements by index. */}
+              <div hidden />
               {/* tag */}
               <div className="mono" style={{
               fontSize: 12, fontWeight: 800, color: "#ef4444", marginBottom: 10,
@@ -5146,7 +4941,6 @@ function ProblemOld() {
               fontWeight: 900, lineHeight: 1, color: "#ef4444",
               marginBottom: 14,
               fontVariantNumeric: "tabular-nums",
-              textShadow: "0 0 36px rgba(239,68,68,0.4)",
               letterSpacing: "-0.025em",
               position: "relative", zIndex: 1
             }}>{s.n}</div>
@@ -5190,12 +4984,8 @@ function ProblemOld() {
           transform: inView ? "translateY(0)" : "translateY(20px)",
           transition: "opacity 0.8s ease 1.6s, transform 0.8s cubic-bezier(0.2,0.8,0.2,1) 1.6s"
         }}>
-          <div aria-hidden="true" style={{
-            position: "absolute", top: "-30%", left: "50%", transform: "translateX(-50%)",
-            width: "70%", height: "70%",
-            background: "radial-gradient(ellipse, rgba(239,68,68,0.07), transparent 70%)",
-            pointerEvents: "none", filter: "blur(20px)"
-          }} />
+          {/* Was a glow. Kept empty: published text edits find their elements by index. */}
+          <div hidden />
           <div ref={chartBoxRef} style={{
             fontSize: "clamp(18px, 1.55cqw, 22px)",
             lineHeight: 1.85,
@@ -5211,8 +5001,6 @@ function ProblemOld() {
               margin: 0,
               color: "#ef4444",
               fontWeight: 800,
-
-              textShadow: "0 0 36px rgba(239,68,68,0.5)",
               position: "relative", display: "inline-block",
               paddingInline: "0.2em", fontSize: "36px"
             }}>
@@ -5508,18 +5296,9 @@ function SolutionOld() {
   return (
     <section style={{ padding: "76px 0", position: "relative", overflow: "hidden" }}>
       {/* ambient backdrop glows */}
-      <div aria-hidden="true" style={{
-        position: "absolute", top: "10%", right: "-10%",
-        width: 600, height: 600, borderRadius: "50%",
-        background: "radial-gradient(circle, rgba(255,213,0,0.10), transparent 60%)",
-        filter: "blur(60px)", pointerEvents: "none", zIndex: 0
-      }} />
-      <div aria-hidden="true" style={{
-        position: "absolute", bottom: "5%", left: "-5%",
-        width: 500, height: 500, borderRadius: "50%",
-        background: "radial-gradient(circle, rgba(255,213,0,0.06), transparent 60%)",
-        filter: "blur(50px)", pointerEvents: "none", zIndex: 0
-      }} />
+      {/* Were two glows. Kept empty: published text edits find their elements by index. */}
+      <div hidden />
+      <div hidden />
 
       <div className="wrap" style={{ position: "relative", zIndex: 1 }}>
         <h2 className="display solution-headline" style={{
@@ -5560,7 +5339,6 @@ function SolutionOld() {
           <span style={{ display: "block", position: "relative" }}>
             <span style={{
               color: "var(--accent)",
-              textShadow: "0 0 50px rgba(255,213,0,0.45), 0 0 90px rgba(255,213,0,0.2)",
               position: "relative",
               display: "inline-block",
               paddingInline: "0.2em"
@@ -5613,10 +5391,7 @@ function SolutionOld() {
                   minHeight: 360,
                   display: "flex", flexDirection: "column",
                   transform: isHover ? "translateY(-6px)" : "translateY(0)",
-                  boxShadow: isHover ?
-                  "0 20px 50px -20px rgba(255,213,0,0.28)" :
-                  "0 0 0 0 rgba(0,0,0,0)",
-                  transition: "transform 0.35s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.35s ease, border-color 0.3s ease, background 0.3s ease"
+                  transition: "transform 0.35s cubic-bezier(0.2,0.8,0.2,1), border-color 0.3s ease, background 0.3s ease"
                 }}>
                 
                 {/* Giant ghost number */}
@@ -5728,21 +5503,6 @@ function ClosingPullQuote() {
       marginLeft: "auto",
       marginRight: "auto"
     }}>
-      {/* Glow halo behind quote */}
-      <div aria-hidden="true" style={{
-        position: "absolute",
-        top: "50%", left: "50%",
-        transform: "translate(-50%, -50%)",
-        width: 600, height: 400,
-        borderRadius: "50%",
-        background: "radial-gradient(ellipse, rgba(255,213,0,0.10), transparent 65%)",
-        filter: "blur(60px)",
-        opacity: inView ? 1 : 0,
-        transition: "opacity 1.2s ease 0.3s",
-        pointerEvents: "none",
-        zIndex: 0
-      }} />
-
       {/* Massive quote glyph */}
       <div aria-hidden="true" className="pullquote-glyph" style={{
         position: "relative",
@@ -5754,7 +5514,6 @@ function ClosingPullQuote() {
         transform: inView ? "translateY(0)" : "translateY(20px)",
         transition: "opacity 1s ease 0.2s, transform 1s cubic-bezier(0.2,0.8,0.2,1) 0.2s",
         userSelect: "none",
-        textShadow: "0 0 40px rgba(255,213,0,0.5)",
         marginBottom: 8,
         zIndex: 1
       }}></div>
@@ -5777,8 +5536,7 @@ function ClosingPullQuote() {
         }} />
         <span className="mono pullquote-eyebrow" style={{
           fontSize: 14, fontWeight: 800,
-          color: "var(--accent)",
-          textShadow: "0 0 14px rgba(255,213,0,0.45)"
+          color: "var(--accent)"
         }}>השורה התחתונה</span>
         <span style={{
           display: "inline-block",
@@ -5831,8 +5589,7 @@ function ClosingPullQuote() {
             position: "relative",
             color: "var(--accent)",
             fontWeight: 900,
-            whiteSpace: "nowrap",
-            textShadow: "0 0 30px rgba(255,213,0,0.45)"
+            whiteSpace: "nowrap"
           }}>
             ״איך אפשר לשלם?״
             <span aria-hidden="true" style={{
@@ -5843,8 +5600,7 @@ function ClosingPullQuote() {
               transformOrigin: "right",
               transform: inView ? "scaleX(1)" : "scaleX(0)",
               transition: "transform 0.9s cubic-bezier(0.2,0.8,0.2,1) 0.95s",
-              borderRadius: 2,
-              boxShadow: "0 0 12px rgba(255,213,0,0.6)"
+              borderRadius: 2
             }} />
           </span>
         </AnimatedLine>
@@ -6025,7 +5781,6 @@ function ServicesOld({ onCTAClick }) {
             <span style={{ display: "block", position: "relative" }}>
               <span style={{
                 color: "var(--accent)",
-                textShadow: "0 0 50px rgba(255,213,0,0.45), 0 0 90px rgba(255,213,0,0.2)",
                 position: "relative",
                 display: "inline-block"
               }}>
@@ -6166,21 +5921,19 @@ function ServicesOld({ onCTAClick }) {
         .machine-wire__pulse { position: absolute; }
         .machine-wire--v .machine-wire__pulse { left: -2px; right: -2px; height: 64px; top: 0;
           background: linear-gradient(180deg, transparent, rgba(255,255,255,0.5), var(--accent), rgba(255,255,255,0.5), transparent);
-          box-shadow: 0 0 16px 2px rgba(255,213,0,0.7); animation: cometV 2.6s linear infinite; }
+          animation: cometV 2.6s linear infinite; }
         .machine-wire--h .machine-wire__pulse { top: -2px; bottom: -2px; width: 64px; left: 0;
           background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), var(--accent), rgba(255,255,255,0.5), transparent);
-          box-shadow: 0 0 16px 2px rgba(255,213,0,0.7); animation: cometH 3.1s linear infinite; }
+          animation: cometH 3.1s linear infinite; }
         @keyframes cometV { 0% { top: -16%; } 100% { top: 100%; } }
         @keyframes cometH { 0% { left: -16%; } 100% { left: 100%; } }
-        /* glowing edge terminals where the bus meets the board */
+        /* edge terminals where the bus meets the board */
         .machine-port { position: absolute; width: 12px; height: 12px; border-radius: 50%;
-          background: radial-gradient(circle, #fff, var(--accent) 55%, rgba(255,213,0,0.15));
-          box-shadow: 0 0 14px 2px rgba(255,213,0,0.6); animation: portPulse 2s ease-in-out infinite; }
+          background: radial-gradient(circle, #fff, var(--accent) 55%, rgba(255,213,0,0.15)); }
         .machine-port--t { top: -6px; left: 50%; transform: translateX(-50%); }
         .machine-port--b { bottom: -6px; left: 50%; transform: translateX(-50%); }
         .machine-port--l { left: -6px; top: 50%; transform: translateY(-50%); }
         .machine-port--r { right: -6px; top: 50%; transform: translateY(-50%); }
-        @keyframes portPulse { 0%,100% { box-shadow: 0 0 8px 1px rgba(255,213,0,0.4); } 50% { box-shadow: 0 0 18px 4px rgba(255,213,0,0.9); } }
         /* engine core */
         /* hexagonal engine chip — angular core (not a round reticle). The
            opaque plate covers the wire intersection so there is no crosshair. */
@@ -6190,21 +5943,19 @@ function ServicesOld({ onCTAClick }) {
           display: flex; align-items: center; justify-content: center; pointer-events: auto;
           background: rgba(255,213,0,0.5);
           clip-path: var(--hex);
-          filter: drop-shadow(0 0 16px rgba(255,213,0,0.22));
-          transition: transform .4s cubic-bezier(.2,.8,.2,1), filter .4s ease; }
+          transition: transform .4s cubic-bezier(.2,.8,.2,1); }
         .machine-hub__plate { position: absolute; inset: 1.6px; clip-path: var(--hex);
           background: radial-gradient(circle, rgba(32,29,20,0.98), rgba(8,8,8,0.98) 72%);
           transition: background .35s ease; }
         .machine-hub__ring { position: absolute; inset: -7px; clip-path: var(--hex);
           background: rgba(255,213,0,0.16); animation: hubPulse 3s ease-out infinite; }
-        .machine-hub svg { position: relative; z-index: 1; filter: drop-shadow(0 0 6px rgba(255,213,0,0.7));
-          transition: transform .4s cubic-bezier(.34,1.56,.64,1), filter .3s ease; }
+        .machine-hub svg { position: relative; z-index: 1;
+          transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
         /* hover power-up */
-        .machine-hub:hover { transform: translate(-50%,-50%) scale(1.16);
-          filter: drop-shadow(0 0 30px rgba(255,213,0,0.6)); }
+        .machine-hub:hover { transform: translate(-50%,-50%) scale(1.16); }
         .machine-hub:hover .machine-hub__plate { background: radial-gradient(circle, rgba(58,51,28,0.98), rgba(12,11,8,0.98) 72%); }
         .machine-hub:hover .machine-hub__ring { animation-duration: 1.1s; background: rgba(255,213,0,0.28); }
-        .machine-hub:hover svg { transform: scale(1.22); filter: drop-shadow(0 0 12px rgba(255,213,0,0.95)); }
+        .machine-hub:hover svg { transform: scale(1.22); }
         @keyframes hubPulse { 0% { transform: scale(0.9); opacity: 0.5; } 100% { transform: scale(1.5); opacity: 0; } }
         /* module frame — pure CSS, no markup change so text edits stay intact.
            One overlay does it all: top rail + corner glow + glass sheen + bevel. */
@@ -6280,7 +6031,7 @@ function ServiceCard({ s, i, span, children }) {
         isHover ? "translateY(-6px)" : "translateY(0)" :
         "translateY(24px)",
         boxShadow: isHover ?
-        "0 24px 60px -20px rgba(255,213,0,0.35), 0 0 0 1px rgba(255,213,0,0.2) inset" :
+        "0 0 0 1px rgba(255,213,0,0.2) inset" :
         "0 0 0 0 rgba(0,0,0,0)",
         transition: `opacity 0.6s ease ${delay}s, transform 0.6s cubic-bezier(0.2,0.8,0.2,1) ${delay}s, border-color 0.3s ease, box-shadow 0.35s ease`,
         cursor: "default"
@@ -6334,7 +6085,6 @@ function HowItWorksInteractive() {
             <span style={{ display: "block", position: "relative" }}>
               <span style={{
                 color: "var(--accent)",
-                textShadow: "0 0 50px rgba(255,213,0,0.45), 0 0 90px rgba(255,213,0,0.2)",
                 position: "relative",
                 display: "inline-block"
               }}>
@@ -6562,7 +6312,6 @@ function WhoItsForOld() {
             <span style={{ display: "block", position: "relative" }}>
               <span style={{ opacity: 0.92 }}>אבל אם אתם כאן </span><span style={{
                 color: "var(--accent)",
-                textShadow: "0 0 50px rgba(255,213,0,0.45), 0 0 90px rgba(255,213,0,0.2)",
                 position: "relative",
                 display: "inline-block"
               }}>
@@ -6619,7 +6368,6 @@ function WhoItsForOld() {
                 transition: revealed ? whoHoverTransition : `opacity 0.6s ease ${delay}s, transform 0.6s cubic-bezier(0.2,0.8,0.2,1) ${delay}s`,
                 ["--who-delay"]: `${i * 0.7}s`
               }}>
-                <span aria-hidden="true" className="who-card__glow" />
                 <span aria-hidden="true" className="who-card__edge" />
                 <span aria-hidden="true" className="who-card__corner who-card__corner--tr" />
                 <span aria-hidden="true" className="who-card__corner who-card__corner--bl" />
@@ -6634,8 +6382,7 @@ function WhoItsForOld() {
                   <span aria-hidden="true" className="who-card__dot" />
                   <span>
                     <span style={{
-                      color: "var(--accent)",
-                      textShadow: "0 0 22px rgba(255,213,0,0.25)"
+                      color: "var(--accent)"
                     }}>{c.boldYellow}</span>{" "}
                     <span>{c.boldRest}</span>
                   </span>
@@ -6675,23 +6422,6 @@ function WhoItsForOld() {
           will-change: transform, border-color, box-shadow;
         }
 
-        /* soft inner glow that intensifies on hover */
-        .who-card__glow {
-          position: absolute;
-          top: -40%; right: -25%;
-          width: 80%; height: 120%;
-          background: radial-gradient(ellipse at center, rgba(255,213,0,0.08), transparent 60%);
-          filter: blur(28px);
-          opacity: 0.55;
-          pointer-events: none;
-          transition: opacity 0.45s ease, transform 0.6s ease;
-          z-index: 0;
-        }
-        .who-card:hover .who-card__glow {
-          opacity: 1;
-          transform: translate(-4%, 4%);
-        }
-
         /* vertical accent strip on the start (right in RTL) edge */
         .who-card__edge {
           position: absolute;
@@ -6700,13 +6430,12 @@ function WhoItsForOld() {
           background: linear-gradient(180deg, transparent, rgba(255,213,0,0.55), transparent);
           opacity: 0.45;
           pointer-events: none;
-          transition: opacity 0.35s ease, width 0.3s ease, box-shadow 0.35s ease;
+          transition: opacity 0.35s ease, width 0.3s ease;
           z-index: 1;
         }
         .who-card:hover .who-card__edge {
           opacity: 1;
           width: 3px;
-          box-shadow: 0 0 18px rgba(255,213,0,0.45);
         }
 
         /* small index "01 / 04" in the trailing top corner (left in RTL) */
@@ -6723,22 +6452,19 @@ function WhoItsForOld() {
         .who-card:hover .who-card__index {
           color: var(--accent);
           transform: translateY(-2px);
-          text-shadow: 0 0 12px rgba(255,213,0,0.45);
         }
 
         /* small accent dot before the yellow title word */
         .who-card__dot {
           width: 6px; height: 6px; border-radius: 999px;
           background: var(--accent);
-          box-shadow: 0 0 12px rgba(255,213,0,0.7), 0 0 24px rgba(255,213,0,0.25);
           display: inline-block;
           flex-shrink: 0;
           transform: translateY(-2px);
-          transition: transform 0.3s ease, box-shadow 0.3s ease;
+          transition: transform 0.3s ease;
         }
         .who-card:hover .who-card__dot {
           transform: translateY(-2px) scale(1.25);
-          box-shadow: 0 0 16px rgba(255,213,0,0.95), 0 0 32px rgba(255,213,0,0.4);
         }
         .who-card,
         .who-card .who-card__bar,
@@ -6756,7 +6482,6 @@ function WhoItsForOld() {
           left: 50%; bottom: 0;
           width: 0%; height: 2px;
           background: linear-gradient(90deg, transparent, var(--accent), transparent);
-          box-shadow: 0 0 18px rgba(255, 213, 0, 0.6);
           transform: translateX(-50%);
           opacity: 0;
           z-index: 2;
@@ -6794,8 +6519,7 @@ function WhoItsForOld() {
           border-color: var(--accent);
           box-shadow:
             0 18px 50px -10px rgba(0, 0, 0, 0.55),
-            0 0 0 1px rgba(255, 213, 0, 0.35) inset,
-            0 0 60px -10px rgba(255, 213, 0, 0.35);
+            0 0 0 1px rgba(255, 213, 0, 0.35) inset;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -6945,7 +6669,6 @@ function InteractiveVerdictOld() {
           transform: inView ? "translateY(0)" : "translateY(18px)",
           transition: revealed ? hoverTransition : "opacity 0.6s ease 0.3s, transform 0.7s cubic-bezier(0.2,0.8,0.2,1) 0.3s"
         }}>
-          <span aria-hidden="true" className="verdict-card__aurora" />
           <span aria-hidden="true" className="verdict-card__sheen verdict-card__sheen--yes" />
           <span aria-hidden="true" className="verdict-card__corner verdict-card__corner--tl verdict-card__corner--yes" />
           <span aria-hidden="true" className="verdict-card__corner verdict-card__corner--br verdict-card__corner--yes" />
@@ -6967,8 +6690,7 @@ function InteractiveVerdictOld() {
             color: "#0A0A0A",
             fontSize: 13, fontWeight: 800,
             alignSelf: "flex-start",
-            marginBottom: 22,
-            boxShadow: "0 0 24px rgba(255,213,0,0.4)"
+            marginBottom: 22
           }}>
             <span style={{ fontSize: 12 }}>✓</span>
             <span>זה בשבילכם</span>
@@ -6980,7 +6702,7 @@ function InteractiveVerdictOld() {
             color: "#fff",
             position: "relative", zIndex: 1
           }}>
-            אם אתם מוכרים אמון, ניסיון, או ידע — <span style={{ color: "var(--accent)", textShadow: "0 0 24px rgba(255,213,0,0.4)" }}>ואין לכם כלי שעובד בשבילכם 24/7 בלי לשלם על כל קליק.</span>
+            אם אתם מוכרים אמון, ניסיון, או ידע — <span style={{ color: "var(--accent)" }}>ואין לכם כלי שעובד בשבילכם 24/7 בלי לשלם על כל קליק.</span>
           </p>
 
           <ul style={{
@@ -6996,8 +6718,7 @@ function InteractiveVerdictOld() {
               opacity: inView ? 1 : 0,
               transform: inView ? "translateX(0)" : "translateX(-10px)",
               transition: `opacity 0.5s ease ${0.55 + j * 0.07}s, transform 0.5s ease ${0.55 + j * 0.07}s`,
-              position: "relative", zIndex: 1,
-              ["--ping-delay"]: `${j * 0.08}s`
+              position: "relative", zIndex: 1
             }}>
                 <span aria-hidden="true" className="verdict-item__check" style={{
                 flexShrink: 0, width: 18, height: 18, marginTop: 2,
@@ -7032,7 +6753,6 @@ function InteractiveVerdictOld() {
               background: "var(--accent)",
               color: "#0A0A0A", textDecoration: "none",
               fontWeight: 800, fontSize: 14,
-              boxShadow: "0 0 24px rgba(255,213,0,0.35)",
             }}>
               בואו נבדוק יחד →
             </a>
@@ -7046,25 +6766,6 @@ function InteractiveVerdictOld() {
           60%  { transform: translateX(150%) skewX(-18deg); }
           100% { transform: translateX(150%) skewX(-18deg); }
         }
-        @keyframes verdictAurora {
-          0%   { transform: translate(0%, 0%) rotate(0deg); }
-          50%  { transform: translate(6%, -4%) rotate(180deg); }
-          100% { transform: translate(0%, 0%) rotate(360deg); }
-        }
-        @keyframes verdictGlowPulse {
-          0%, 100% {
-            box-shadow:
-              0 0 48px rgba(255,213,0,0.18),
-              inset 0 0 60px rgba(255,213,0,0.05),
-              0 0 0 0 rgba(255,213,0,0.0);
-          }
-          50% {
-            box-shadow:
-              0 0 64px rgba(255,213,0,0.32),
-              inset 0 0 80px rgba(255,213,0,0.08),
-              0 0 0 0 rgba(255,213,0,0.0);
-          }
-        }
         @keyframes verdictDrift {
           0%, 100% { transform: translateY(0); opacity: 0.06; }
           50%      { transform: translateY(-6px); opacity: 0.12; }
@@ -7073,30 +6774,19 @@ function InteractiveVerdictOld() {
           from { transform: rotate(-3deg) scale(1); }
           to   { transform: rotate(3deg) scale(1.04); }
         }
-        @keyframes verdictPing {
-          0%   { box-shadow: 0 0 0 0 rgba(255,213,0,0.55); }
-          70%  { box-shadow: 0 0 0 10px rgba(255,213,0,0); }
-          100% { box-shadow: 0 0 0 0 rgba(255,213,0,0); }
-        }
         @keyframes verdictXShake {
           0%, 100% { transform: translateX(0); }
           25%      { transform: translateX(-2px) rotate(-6deg); }
           75%      { transform: translateX(2px) rotate(6deg); }
         }
 
-        /* Continuous yellow glow pulse on the YES card */
         .verdict-card--yes {
-          animation: verdictGlowPulse 4.2s ease-in-out infinite;
           will-change: transform, box-shadow, border-color;
         }
         .verdict-card--yes:hover {
-          animation-play-state: paused;
           transform: translateY(-6px) !important;
           border-color: var(--accent) !important;
-          box-shadow:
-            0 24px 60px -12px rgba(0,0,0,0.55),
-            0 0 80px -8px rgba(255,213,0,0.45),
-            inset 0 0 80px rgba(255,213,0,0.08) !important;
+          box-shadow: 0 24px 60px -12px rgba(0,0,0,0.55) !important;
         }
 
         /* NO card subtle hover lift + cool grey accent */
@@ -7137,23 +6827,6 @@ function InteractiveVerdictOld() {
         }
         .verdict-card:hover .verdict-card__sheen {
           animation-duration: 2.4s;
-        }
-
-        /* Aurora blob inside YES card — slow rotating warm gradient */
-        .verdict-card__aurora {
-          position: absolute;
-          top: -40%; right: -25%;
-          width: 90%; height: 140%;
-          background: radial-gradient(
-            ellipse at center,
-            rgba(255,213,0,0.16) 0%,
-            rgba(255,213,0,0.06) 35%,
-            transparent 65%
-          );
-          filter: blur(30px);
-          pointer-events: none;
-          animation: verdictAurora 14s linear infinite, verdictDrift 5s ease-in-out infinite;
-          z-index: 0;
         }
 
         /* Static grain layer on NO card — drifts subtly */
@@ -7206,7 +6879,6 @@ function InteractiveVerdictOld() {
         }
         .verdict-card--yes:hover .verdict-card__check {
           opacity: 0.18;
-          filter: drop-shadow(0 0 24px rgba(255,213,0,0.5));
         }
 
         /* NO card — big X watermark slowly tilts */
@@ -7221,12 +6893,6 @@ function InteractiveVerdictOld() {
           filter: drop-shadow(0 0 18px rgba(255,255,255,0.18));
         }
 
-        /* YES list item check icons — ping pulse on card hover, staggered */
-        .verdict-card--yes:hover .verdict-item__check {
-          animation: verdictPing 1.2s ease-out infinite;
-          animation-delay: var(--ping-delay, 0s);
-          border-radius: 999px;
-        }
         .verdict-item--yes { transition: transform 0.3s ease, color 0.3s ease; }
         .verdict-card--yes:hover .verdict-item--yes {
           transform: translateX(4px);
@@ -7249,7 +6915,6 @@ function InteractiveVerdictOld() {
           .verdict-card,
           .verdict-card *,
           .verdict-card__sheen,
-          .verdict-card__aurora,
           .verdict-card__static,
           .verdict-card__check,
           .verdict-card__xmark,
