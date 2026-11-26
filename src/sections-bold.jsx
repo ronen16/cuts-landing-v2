@@ -5618,7 +5618,6 @@ function SolutionOld() {
                   borderRadius: 20, padding: 36,
                   border: `1px solid ${isHover ? "rgba(255,213,0,0.45)" : "var(--line2)"}`,
                   position: "relative", overflow: "hidden",
-                  cursor: "pointer",
                   minHeight: 360,
                   display: "flex", flexDirection: "column",
                   transform: isHover ? "translateY(-6px)" : "translateY(0)",
@@ -5685,20 +5684,6 @@ function SolutionOld() {
                     )}
                   </ul>
                 </div>
-
-                {/* Corner hint */}
-                <div style={{
-                  position: "absolute", top: 20, left: 20,
-                  width: 32, height: 32, borderRadius: "50%",
-                  border: `1px solid ${isHover ? "var(--accent)" : "var(--line2)"}`,
-                  background: isHover ? "var(--accent)" : "transparent",
-                  color: isHover ? "#0A0A0A" : "rgba(255,255,255,0.4)",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 13, fontWeight: 900,
-                  transform: isHover ? "rotate(-45deg)" : "rotate(0)",
-                  transition: "all 0.35s cubic-bezier(0.2,0.8,0.2,1)",
-                  zIndex: 3
-                }}>←</div>
               </div>);
 
           })}
