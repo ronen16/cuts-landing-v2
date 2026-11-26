@@ -36,8 +36,7 @@ function CTAButton({ onCTAClick, label = "הפעולה המרכזית שצריך
 function SectionLabel({ n, children }) {
   return (
     <div className="mono" style={{
-      fontSize: 12, letterSpacing: "0.2em",
-      color: "var(--accent)", opacity: 0.85,
+      fontSize: 12, color: "var(--accent)", opacity: 0.85,
       marginBottom: 18
     }}>
       <span style={{ opacity: 0.5 }}>{String(n).padStart(2, "0")} /</span> {children}
@@ -78,8 +77,7 @@ function VisualPlaceholder({ label = "תמונה או ויזואל שמחזק א
           color: "var(--accent)", fontSize: 28, fontWeight: 900
         }}>📷</div>
         <div className="mono" style={{
-          fontSize: 11, letterSpacing: "0.2em",
-          color: "var(--accent)", marginBottom: 10, fontWeight: 700
+          fontSize: 12, color: "var(--accent)", marginBottom: 10, fontWeight: 700
         }}>מקום לתמונה</div>
         <div style={{ fontSize: 15, lineHeight: 1.5, fontWeight: 600 }}>
           {label}
@@ -546,7 +544,7 @@ function SocialProofSection({ onCTAClick, admin }) {
       <div className="wrap" style={{ position: "relative", zIndex: 1 }}>
         <div style={{ textAlign: "center", marginBottom: 64, maxWidth: 900, marginLeft: "auto", marginRight: "auto" }}>
           <p className="mono" style={{
-            fontSize: 12, letterSpacing: "0.25em", fontWeight: 700,
+            fontSize: 12, fontWeight: 700,
             color: "var(--accent)", margin: "0 0 18px"
           }}>
 
@@ -768,8 +766,7 @@ function SocialProofSection({ onCTAClick, admin }) {
               zIndex: 2
             }}>
                 <span className="mono" style={{
-                fontSize: 10, letterSpacing: "0.15em",
-                color: "rgba(255,255,255,0.55)", fontWeight: 600
+                fontSize: 12, color: "rgba(255,255,255,0.55)", fontWeight: 600
               }}>{v.duration}</span>
               </div>
               }
@@ -819,7 +816,7 @@ function SocialProofSection({ onCTAClick, admin }) {
                 background: "rgba(255,213,0,0.12)",
                 border: "1px solid rgba(255,213,0,0.3)",
                 borderRadius: 999,
-                fontSize: 9, letterSpacing: "0.1em", fontWeight: 700,
+                fontSize: 12, fontWeight: 700,
                 color: "var(--accent)"
               }}>{v.tag}</span>
                 }
@@ -986,15 +983,14 @@ function BigBenefitRow({ n, imageSide = "right", summary, headline, body, onCTAC
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <span className="mono" style={{
-          fontSize: 12, letterSpacing: "0.2em",
-          color: "var(--accent)", fontWeight: 700
+          fontSize: 12, color: "var(--accent)", fontWeight: 700
         }}>יתרון · 0{n}</span>
           <span style={{ flex: 1, height: 1, background: "var(--line2)" }} />
         </div>
 
         <p className="mono" style={{
         fontSize: 14, opacity: 0.7, margin: 0,
-        letterSpacing: "0.06em", textTransform: "uppercase"
+        textTransform: "uppercase"
       }}>
           {summary}
         </p>
@@ -1114,8 +1110,7 @@ function Differentiators({ onCTAClick }) {
             position: "relative", overflow: "hidden"
           }}>
               <div className="mono" style={{
-              fontSize: 11, letterSpacing: "0.2em",
-              color: "var(--accent)", fontWeight: 700
+              fontSize: 12, color: "var(--accent)", fontWeight: 700
             }}>0{i}</div>
               <h3 className="display" style={{ fontSize: 26, margin: 0, fontWeight: 800 }}>
                 בידול {i}
@@ -1263,8 +1258,7 @@ function CountdownDigit({ value, label }) {
         }} />
       </div>
       <div className="mono" style={{
-        fontSize: 11, letterSpacing: "0.28em",
-        opacity: 0.55, marginTop: 14, fontWeight: 700
+        fontSize: 12, opacity: 0.55, marginTop: 14, fontWeight: 700
       }}>{label}</div>
     </div>);
 
@@ -2459,7 +2453,6 @@ function Guarantee({ onCTAClick }) {
           background: rgba(255,213,0,0.07);
           font-size: 14px;
           font-weight: 800;
-          letter-spacing: 0.1em;
           white-space: nowrap;
           color: #fff;
           opacity: 0;
@@ -2512,7 +2505,7 @@ function Guarantee({ onCTAClick }) {
           .refund__icon { width: 52px; height: 52px; margin-bottom: 14px; }
           .refund__watermark { width: 250px; height: 250px; }
           .refund__lead { font-size: 14px; margin-bottom: 0; }
-          .refund__plain { font-size: 12px; letter-spacing: 0.06em; padding: 8px 16px; }
+          .refund__plain { font-size: 12px; padding: 8px 16px; }
           .refund__fine { font-size: 10px; }
           .refund__corner { width: 16px; height: 16px; }
           .refund__corner--tl, .refund__corner--tr { top: 9px; }
@@ -3152,7 +3145,7 @@ function StudioBookingLead({ form }) {
                   animation: "studioRec 1.6s ease-in-out infinite"
                 }} />
                   <span className="mono" style={{
-                  fontSize: 11, letterSpacing: "0.2em", fontWeight: 700,
+                  fontSize: 12, fontWeight: 700,
                   color: "var(--accent)"
                 }}>זמינים השבוע</span>
                 </div>
@@ -3199,19 +3192,18 @@ function StudioBookingLead({ form }) {
                 paddingBottom: 14, borderBottom: "1px solid var(--line2)", marginBottom: 4
               }}>
                   <span className="mono" style={{
-                  fontSize: 11, letterSpacing: "0.22em", fontWeight: 700,
+                  fontSize: 12, fontWeight: 700,
                   color: "var(--accent)"
                 }}></span>
                   <span className="mono" style={{
-                  fontSize: 10, letterSpacing: "0.15em", opacity: 0.45
+                  fontSize: 12, opacity: 0.45
                 }}></span>
                 </div>
 
                 {/* Name */}
                 <div>
                   <label className="mono" style={{
-                  display: "block", fontSize: 11, letterSpacing: "0.18em",
-                  opacity: 0.6, marginBottom: 8, fontWeight: 600
+                  display: "block", fontSize: 12, opacity: 0.6, marginBottom: 8, fontWeight: 600
                 }}>שם מלא</label>
                   <input
                   name="fullName"
@@ -3243,8 +3235,7 @@ function StudioBookingLead({ form }) {
                 {/* Phone */}
                 <div>
                   <label className="mono" style={{
-                  display: "block", fontSize: 11, letterSpacing: "0.18em",
-                  opacity: 0.6, marginBottom: 8, fontWeight: 600
+                  display: "block", fontSize: 12, opacity: 0.6, marginBottom: 8, fontWeight: 600
                 }}>טלפון</label>
                   <input
                   name="phone"
@@ -3310,8 +3301,7 @@ function StudioBookingLead({ form }) {
 
                 {/* footer note */}
                 <p className="mono" style={{
-                fontSize: 10, letterSpacing: "0.12em",
-                opacity: 0.5, textAlign: "center", margin: "4px 0 0"
+                fontSize: 12, opacity: 0.5, textAlign: "center", margin: "4px 0 0"
               }}>
                   ללא ספאם · ללא שיחות מכירה לוחצות
                 </p>
@@ -3401,7 +3391,7 @@ function MiniLeadStripe({ form }) {
             {/* Left: heading */}
             <div style={{ flex: "1 1 280px", minWidth: 0 }}>
               <div className="mono" style={{
-              fontSize: 11, letterSpacing: "0.22em", fontWeight: 700,
+              fontSize: 12, fontWeight: 700,
               color: "var(--accent)", marginBottom: 8
             }}>
                 שיחת אבחון · ללא עלות
@@ -3557,7 +3547,7 @@ function InlineLeadForm({ form }) {
                 background: "var(--accent)", boxShadow: "0 0 10px var(--accent)"
               }} />
               <span className="mono" style={{
-                fontSize: 11, letterSpacing: "0.18em", fontWeight: 700,
+                fontSize: 12, fontWeight: 700,
                 color: "var(--accent)"
               }}>שיחת אבחון · ללא עלות</span>
             </div>
@@ -3635,7 +3625,7 @@ function InlineLeadForm({ form }) {
                 {submitted ? "שולח…" : "אני רוצה שיחות מכירה יותר קלות ←"}
               </button>
               <p className="mono" style={{
-              fontSize: 11, opacity: 0.5, margin: "2px 0 0",
+              fontSize: 12, opacity: 0.5, margin: "2px 0 0",
               textAlign: "center", lineHeight: 1.6
             }}>
                 אין שיחת מכירה לוחצת · נחזור תוך 24 שעות
@@ -3658,7 +3648,7 @@ function FinalCTA({ form, onCTAClick }) {
         <div className="cq-stack cta-grid" style={{ display: "grid", gridTemplateColumns: "1.1fr 1fr", gap: 40, alignItems: "stretch" }}>
           {/* Left — recap */}
           <div className="cta-recap" style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 32 }}>
-            <p className="mono" style={{ fontSize: 14, opacity: 0.7, margin: 0, letterSpacing: "0.06em" }}>
+            <p className="mono" style={{ fontSize: 14, opacity: 0.7, margin: 0 }}>
 
             </p>
 
@@ -3790,8 +3780,7 @@ function FinalCTA({ form, onCTAClick }) {
               borderBottom: "1px solid rgba(255,255,255,0.06)"
             }}>
                 <div className="mono" style={{
-                fontSize: 11, fontWeight: 700,
-                letterSpacing: "0.2em",
+                fontSize: 12, fontWeight: 700,
                 color: "var(--accent)",
                 marginBottom: 8, textTransform: "uppercase"
               }}>
@@ -3858,9 +3847,8 @@ function FinalCTA({ form, onCTAClick }) {
                   </span>
                 </div>
                 <p className="mono" style={{
-                fontSize: 10, opacity: 0.4, margin: "12px 0 0",
-                textAlign: "center", lineHeight: 1.6,
-                letterSpacing: "0.05em"
+                fontSize: 12, opacity: 0.4, margin: "12px 0 0",
+                textAlign: "center", lineHeight: 1.6
               }}>
                   אין שיחת מכירה לוחצת. רק שיחת אבחון אמיתית.
                 </p>
@@ -4239,7 +4227,6 @@ function GuestBottomLine() {
         }} />
         <span className="mono" style={{
           fontSize: 14, fontWeight: 800,
-          letterSpacing: "0.24em",
           color: "var(--accent)",
           textShadow: "0 0 14px rgba(255,213,0,0.45)"
         }}>השורה התחתונה</span>
@@ -4810,7 +4797,7 @@ function BridgeMessage() {
             animation: "studioRec 1.6s ease-in-out infinite"
           }} />
           <span className="mono" style={{
-            fontSize: 11, letterSpacing: "0.28em", color: "var(--accent)", fontWeight: 700
+            fontSize: 12, color: "var(--accent)", fontWeight: 700
           }}>הבעיה האמיתית</span>
         </div>
 
@@ -4910,8 +4897,7 @@ function BridgeMessage() {
               letterSpacing: "-0.02em"
             }}>{s.n}</div>
               <div className="mono" style={{
-              fontSize: 11, letterSpacing: "0.22em",
-              opacity: 0.6, marginTop: 12, fontWeight: 600
+              fontSize: 12, opacity: 0.6, marginTop: 12, fontWeight: 600
             }}>{s.unit}</div>
               <div style={{
               fontSize: 14, opacity: 0.55, marginTop: 16, lineHeight: 1.5
@@ -5048,7 +5034,7 @@ function ProblemOld() {
             animation: "warnPulse 1.6s ease-in-out infinite"
           }} />
           <span className="mono" style={{
-            fontSize: 12, letterSpacing: "0.28em", fontWeight: 700,
+            fontSize: 12, fontWeight: 700,
             color: "#ef4444", textTransform: "uppercase"
           }}>
             אזהרה · המציאות החדשה של 2026
@@ -5159,8 +5145,7 @@ function ProblemOld() {
             }} />
               {/* tag */}
               <div className="mono" style={{
-              fontSize: 11, fontWeight: 800, letterSpacing: "0.14em",
-              color: "#ef4444", marginBottom: 10,
+              fontSize: 12, fontWeight: 800, color: "#ef4444", marginBottom: 10,
               position: "relative", zIndex: 1
             }}>{s.tag}</div>
               {/* big number */}
@@ -5271,7 +5256,7 @@ function ProblemOld() {
                 boxShadow: "0 0 8px rgba(239,68,68,0.7)"
               }} />
               <span className="mono" style={{
-                fontSize: 12, opacity: 0.65, letterSpacing: "0.18em", fontWeight: 600
+                fontSize: 12, opacity: 0.65, fontWeight: 600
               }}>מחיר ליד ממוצע</span>
             </div>
             <div style={{ fontSize: 17, fontWeight: 700, opacity: 0.9 }}>
@@ -5683,8 +5668,7 @@ function SolutionOld() {
                   marginTop: "auto"
                 }}>
                   <div className="mono" style={{
-                    fontSize: 10, letterSpacing: "0.2em",
-                    color: "var(--accent)", opacity: 0.8, marginBottom: 12
+                    fontSize: 12, color: "var(--accent)", opacity: 0.8, marginBottom: 12
                   }}>תרחיש אמיתי</div>
                   <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 }}>
                     {ex.lines.map((l, li) =>
@@ -5816,7 +5800,6 @@ function ClosingPullQuote() {
         }} />
         <span className="mono pullquote-eyebrow" style={{
           fontSize: 14, fontWeight: 800,
-          letterSpacing: "0.24em",
           color: "var(--accent)",
           textShadow: "0 0 14px rgba(255,213,0,0.45)"
         }}>השורה התחתונה</span>
@@ -5979,7 +5962,7 @@ function ServicesAIStats() {
         borderBottom: "1px solid rgba(255,213,0,0.12)",
         background: "rgba(255,213,0,0.04)"
       }}>
-        <div className="mono" style={{ fontSize: 11, letterSpacing: "0.2em", color: "var(--accent)", display: "flex", alignItems: "center", gap: 8 }}>
+        <div className="mono" style={{ fontSize: 12, color: "var(--accent)", display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{
             display: "inline-block", width: 8, height: 8, borderRadius: "50%",
             background: "var(--accent)",
@@ -5988,7 +5971,7 @@ function ServicesAIStats() {
           }} />
           LIVE · AI ANALYSIS
         </div>
-        <div className="mono" style={{ fontSize: 11, opacity: 0.5, letterSpacing: "0.15em" }}>
+        <div className="mono" style={{ fontSize: 12, opacity: 0.5 }}>
           BENCHMARK · 2024–25
         </div>
       </div>
@@ -6027,7 +6010,7 @@ function ServicesAIStats() {
               {s.label}
             </div>
             <div className="mono" style={{
-            fontSize: 11, opacity: 0.5, letterSpacing: "0.05em"
+            fontSize: 12, opacity: 0.5
           }}>
               {s.sub}
             </div>
@@ -6096,7 +6079,7 @@ function ServicesOld({ onCTAClick }) {
                 <div className="mono" style={{
                   position: "absolute", top: 20, left: 20,
                   padding: "6px 12px", background: "var(--accent)", color: "#0A0A0A",
-                  borderRadius: 999, fontSize: 11, fontWeight: 700, letterSpacing: "0.15em"
+                  borderRadius: 999, fontSize: 12, fontWeight: 700
                 }}>
 
                 </div>
@@ -6390,7 +6373,7 @@ function HowItWorksInteractive() {
               </span>
             </span>
           </h2>
-          <div className="mono" style={{ fontSize: 12, opacity: 0.5, letterSpacing: "0.15em", marginTop: 20 }}>
+          <div className="mono" style={{ fontSize: 12, opacity: 0.5, marginTop: 20 }}>
             {String(shown + 1).padStart(2, "0")} / {String(STEPS.length).padStart(2, "0")}
           </div>
         </div>
@@ -6494,7 +6477,6 @@ function HowItWorksInteractive() {
                     color: "var(--accent)",
                     marginBottom: 16,
                     position: "relative", zIndex: 2,
-                    letterSpacing: "0.15em",
                     opacity: reached ? 1 : 0.6
                   }}>STEP {s.n}</div>
 
@@ -6754,9 +6736,8 @@ function WhoItsForOld() {
         .who-card__index {
           position: absolute;
           top: 22px; left: 28px;
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 700;
-          letter-spacing: 0.22em;
           color: rgba(255,213,0,0.55);
           pointer-events: none;
           z-index: 2;
@@ -7506,7 +7487,7 @@ function WhyUsOld() {
                   transition: "max-height 0.5s cubic-bezier(0.2,0.8,0.2,1), opacity 0.4s ease 0.1s",
                   position: "relative", zIndex: 2
                 }}>
-                  <div className="mono" style={{ fontSize: 10, letterSpacing: "0.2em", color: "var(--accent)", marginBottom: 12, opacity: 0.8 }}>
+                  <div className="mono" style={{ fontSize: 12, color: "var(--accent)", marginBottom: 12, opacity: 0.8 }}>
                     // לדוגמה
                   </div>
                   <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>

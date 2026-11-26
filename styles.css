@@ -38,7 +38,7 @@
 body, input, select, textarea, button {
   font-family: 'FbTypograph2', system-ui, sans-serif !important;
 }
-.mono { font-family: 'FbTypograph2', system-ui, sans-serif !important; letter-spacing: 0.06em; }
+.mono { font-family: 'FbTypograph2', system-ui, sans-serif !important; }
 .display { font-family: 'FbTypograph2', system-ui, sans-serif !important; font-weight: 900; }
 
 * { box-sizing: border-box; }
@@ -113,7 +113,8 @@ img { display: block; max-width: 100%; }
   .pullquote-eyebrow { font-size: 16px !important; }
   .pullquote-text { font-size: clamp(30px, 8.2cqw, 46px) !important; line-height: 1.12 !important; }
 }
-.mono { font-family: var(--font-mono); letter-spacing: 0.02em; }
+/* Hebrew labels: spaced letters fall apart at this size (design audit sites-09). */
+.mono { font-family: var(--font-mono); letter-spacing: 0; }
 .display { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.02em; line-height: 0.92; }
 
 /* Scrollbar polish */
