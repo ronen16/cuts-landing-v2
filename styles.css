@@ -28,6 +28,7 @@
   --ink: #0A0A0A;
   --paper: #FAF7F0;
   --muted: #6B6B66;
+  --gray: #808080;
   --line: rgba(10,10,10,0.12);
   --font-display: 'FbTypograph2', system-ui, sans-serif;
   --font-body: 'FbTypograph2', system-ui, sans-serif;
@@ -325,9 +326,10 @@ details.faq .answer { padding-top: 14px; color: var(--fg); opacity: 0.75; line-h
   font: inherit; font-size: 16px;
   padding: 14px 16px; border-radius: 12px;
   background: transparent; color: inherit;
-  border: 1.5px solid var(--line2);
+  border: 1.5px solid var(--gray);
   outline: none; transition: border-color .2s ease;
 }
+input::placeholder, textarea::placeholder { color: var(--gray); opacity: 1; }
 .field input:focus, .field select:focus, .field textarea:focus {
   border-color: var(--accent);
 }
