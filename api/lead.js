@@ -5,6 +5,7 @@
 // rich UI-only metadata that the API can't provide. Direct GraphQL bypasses it.
 
 import { createHash, timingSafeEqual } from "node:crypto";
+import { buildPortalCreate, createPortalLead, portalEnabled } from "../lib/portal-lead.js";
 
 const MONDAY_API_URL = "https://api.monday.com/v2";
 const BOARD_ID = 5091244482;
@@ -361,6 +362,11 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, deduped: true, reason: "recent-phone" });
   }
 
+  const lead = { body, data, fullName, phoneNorm, source, adName, adsetName, campaignName, clientId, stored };
+  // With a CRM API token the lead goes in through the portal, which writes it to Monday;
+  // without one the landing keeps writing to Monday itself.
+  if (portalEnabled()) return createThroughPortal(req, res, lead);
+
   const token = process.env.MONDAY_API_TOKEN;
   if (!token) {
     console.error("[lead] MONDAY_API_TOKEN env var is not set");
@@ -421,24 +427,65 @@ export default async function handler(req, res) {
 
     console.log(`[lead] created Monday item ${itemId} for "${fullName}" (${phoneNorm})`);
     await patchLead(clientId, { monday_item_id: itemId, status: "monday_ok" });
-
-    // Both are awaited so they finish before Vercel kills the instance, and both are
-    // best-effort: the lead is already in Monday, so neither can change the 200.
-    const [enrichment, capi] = await Promise.all([
-      forwardToMake({ ...body, item_id: itemId, phone_normalized: phoneNorm }),
-      sendLeadToMeta({
-        body,
-        phoneNorm,
-        email: String(data.email || "").trim(),
-        fullName,
-        clientId,
-        req,
-      }),
-    ]);
-    return res.status(200).json({ ok: true, item_id: itemId, enrichment, capi });
+    return finishLead(req, res, lead, itemId);
   } catch (err) {
     console.error("[lead] exception:", err?.message || err);
     await patchLead(clientId, { status: "monday_error" });
     return res.status(500).json({ error: "internal", message: String(err?.message || err), saved: !!stored });
   }
+}
+
+
+async function createThroughPortal(req, res, lead) {
+  const { body, fullName, phoneNorm, source, adName, adsetName, campaignName, clientId, stored } = lead;
+  try {
+    const payload = buildPortalCreate({
+      fullName,
+      phoneNorm,
+      platform: String(body.platform || "אורגני"),
+      source,
+      adName,
+      adsetName,
+      campaignName,
+      now: nowInJerusalem(),
+    });
+    const made = await createPortalLead(payload, clientId, { token: process.env.CRM_API_TOKEN.trim() });
+    if (!made.ok) {
+      console.error(`[lead] portal refused: ${made.status} ${made.error}`);
+      await patchLead(clientId, { status: "portal_failed" });
+      return res.status(502).json({ error: "portal-failed", detail: made.error, saved: !!stored });
+    }
+    const itemId = made.itemId ? String(made.itemId) : null;
+    console.log(`[lead] portal ${made.pending ? "pending" : "created"} item ${itemId || "?"} for "${fullName}" (${phoneNorm})`);
+    await patchLead(clientId, {
+      ...(itemId ? { monday_item_id: itemId } : {}),
+      status: made.pending ? "portal_pending" : "monday_ok",
+    });
+    return finishLead(req, res, lead, itemId);
+  } catch (err) {
+    console.error("[lead] portal exception:", err?.message || err);
+    await patchLead(clientId, { status: "portal_error" });
+    return res.status(502).json({ error: "portal-failed", saved: !!stored });
+  }
+}
+
+// After the item exists: the Make greeting needs its id, and the Meta Lead goes either way.
+// Both are awaited so they finish before Vercel kills the instance, and both are best-effort:
+// the lead is already in the CRM, so neither can change the 200.
+async function finishLead(req, res, lead, itemId) {
+  const { body, data, fullName, phoneNorm, clientId } = lead;
+  const [enrichment, capi] = await Promise.all([
+    itemId
+      ? forwardToMake({ ...body, item_id: itemId, phone_normalized: phoneNorm })
+      : Promise.resolve({ forwarded: false, reason: "no-item-id" }),
+    sendLeadToMeta({
+      body,
+      phoneNorm,
+      email: String(data.email || "").trim(),
+      fullName,
+      clientId,
+      req,
+    }),
+  ]);
+  return res.status(200).json({ ok: true, item_id: itemId, enrichment, capi });
 }
