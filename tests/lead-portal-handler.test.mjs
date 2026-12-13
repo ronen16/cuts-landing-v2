@@ -68,3 +68,22 @@ test('a portal refusal answers 502 so the caller keeps the lead and retries', as
   assert.equal(res.body.error, 'portal-failed');
   assert.equal(calls.some((c) => c.url.includes('hook.eu2.make.com')), false, 'no greeting without a lead');
 });
+
+test('without a CRM token the lead is kept and answers 500; Monday is never called', async () => {
+  delete process.env.CRM_API_TOKEN;
+  process.env.MONDAY_API_TOKEN = 'old-monday-token';
+  globalThis.fetch = async (url) => {
+    calls.push({ url: String(url) });
+    return respond(200, { data: { create_item: { id: '1' } } });
+  };
+  try {
+    const res = fakeRes();
+    await handler(lead, res);
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.body.error, 'server-misconfigured');
+    assert.equal(calls.some((c) => c.url.includes('api.monday.com')), false, 'Monday never called');
+    assert.equal(calls.some((c) => c.url.includes('hook.eu2.make.com')), false, 'no greeting without a lead');
+  } finally {
+    delete process.env.MONDAY_API_TOKEN;
+  }
+});

@@ -1,15 +1,10 @@
 // Vercel Serverless Function — POST /api/lead
-// Creates a Monday item for every lead submitted from the landing page form.
-// Replaces the previous Make webhook integration, which kept failing with
-// "Invalid column values' definition" — Make's internal column encoder needs
-// rich UI-only metadata that the API can't provide. Direct GraphQL bypasses it.
+// Creates a lead in the portal CRM (through its API) for every lead submitted from the
+// landing page form. Since 13/12/2026 there is no direct Monday path: without
+// CRM_API_TOKEN the lead stays in landing_leads and the form gets a 500.
 
 import { createHash, timingSafeEqual } from "node:crypto";
 import { buildPortalCreate, createPortalLead, portalEnabled } from "../lib/portal-lead.js";
-
-const MONDAY_API_URL = "https://api.monday.com/v2";
-const BOARD_ID = 5091244482;
-const GROUP_ID = "group_mkyptfa0";
 
 // ── Meta Conversions API ───────────────────────────────────────────────────────
 // The browser pixel misses whatever an ad blocker or ITP eats, and it can only offer
@@ -126,18 +121,6 @@ async function sendLeadToMeta({ body, phoneNorm, email, fullName, clientId, req 
   }
 }
 
-// Monday column IDs (the suffix is opaque — never infer meaning from the
-// prefix). Mapping verified against the working FB Lead Ads scenario blueprint.
-const COL = {
-  adName:   "text_mkyajcp2", // "שם מודעה"
-  adset:    "text_mm28cbs2", // "סדרת מודעות"
-  campaign: "text_mm28ekf2", // "קמפיין"
-  platform: "text_mm28pjva", // "מיקום"
-  phone:    "phone_mkyatssw",
-  date:     "date_mkya6rts",
-  source:   "color_mm28myj7",
-};
-
 export function normalizePhone(raw) {
   const digits = String(raw || "").replace(/\D+/g, "");
   if (!digits) return "";
@@ -146,14 +129,14 @@ export function normalizePhone(raw) {
   return digits;
 }
 
-// After the Monday item is created, forward the lead to a Make scenario that
-// handles WhatsApp greeting + Tavily search + Claude research + Monday update.
+// After the CRM lead is created, forward the lead to a Make scenario that
+// handles WhatsApp greeting + Tavily search + Claude research.
 // Make is better for that pipeline because (a) it's already wired with all the
 // required service connections and (b) the message/research prompts are easy
 // to edit in Make's UI without redeploying code.
 //
 // Best-effort — failures here don't change the 200 we return to the frontend,
-// since the lead is already in Monday and the Make scenario can be replayed
+// since the lead is already in the CRM and the Make scenario can be replayed
 // from its DLQ if anything downstream errors.
 const MAKE_WEBHOOK_URL = "https://hook.eu2.make.com/nljeo1gq5n7hk8q9vkgqamjjt12urc21";
 
@@ -176,9 +159,9 @@ async function forwardToMake(payload) {
 }
 
 // ── Durable lead store (Supabase) ──────────────────────────────────────────
-// Every submission is upserted to Supabase BEFORE Monday, so a Monday/Make
+// Every submission is upserted to Supabase BEFORE the CRM, so a CRM/Make
 // failure can never lose it. Uses the REST API (no SDK — matches the raw-fetch
-// pattern used for Monday/Make). The service-role key is server-only and never
+// pattern used for the CRM/Make). The service-role key is server-only and never
 // reaches the client. If the env vars aren't set, all of this is skipped
 // gracefully and the existing flow is unchanged.
 const SUPABASE_URL = process.env.SUPABASE_URL;
@@ -220,10 +203,10 @@ export async function upsertLead(row) {
 
 // Defense in depth against the customer being spammed. A correct submit creates
 // exactly one lead, but if several still slip through (double-tap that survives
-// across a reload, two devices, a client regression) we must not create a Monday
+// across a reload, two devices, a client regression) we must not create a CRM
 // item + fire a WhatsApp for each. Returns true when this phone already produced
-// a Monday item within the last `windowMs`, or reached Make from the interview page
-// (api/interview-lead.js: Make makes that Monday item, so its row says make_ok).
+// a CRM lead within the last `windowMs`, or reached Make from the interview page
+// (api/interview-lead.js: Make makes that CRM lead, so its row says make_ok).
 // Note: this can't catch a same-instant burst (none of the racing rows has a
 // monday_item_id yet) — the client-side re-entry guard handles that; this covers
 // duplicates that arrive seconds apart.
@@ -250,7 +233,7 @@ async function recentLeadWhere(phoneNorm, clientId, since, condition) {
   }
 }
 
-// Best-effort patch of a stored lead after Monday responds.
+// Best-effort patch of a stored lead after the CRM responds.
 export async function patchLead(clientId, patch) {
   if (!supabaseConfigured() || !clientId) return;
   try {
@@ -265,7 +248,7 @@ export async function patchLead(clientId, patch) {
 }
 
 function nowInJerusalem() {
-  // Monday's date column expects { date: "YYYY-MM-DD", time: "HH:MM:SS" }.
+  // The CRM's date column (Monday's format) expects { date: "YYYY-MM-DD", time: "HH:MM:SS" }.
   // Vercel functions run in UTC; format explicitly in Asia/Jerusalem.
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jerusalem",
@@ -278,7 +261,7 @@ function nowInJerusalem() {
 }
 
 // ── GET: recent leads with their delivery status, for triage ───────────────
-// Answers "Ads Manager says N leads — did they all reach Monday?" without
+// Answers "Ads Manager says N leads — did they all reach the CRM?" without
 // Supabase credentials. Gated by the same view key as the heatmap dashboard;
 // the data is Ronen's own leads.
 const VIEW_KEY = process.env.HEATMAP_VIEW_KEY;
@@ -319,7 +302,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "missing-required-fields" });
   }
 
-  // Shared fields used by both the durable store and Monday.
+  // Shared fields used by both the durable store and the CRM.
   const source = resolveSource(body);
   const phoneNorm = normalizePhone(phoneRaw);
   const adName       = String(body.adName       || "").trim();
@@ -328,7 +311,7 @@ export default async function handler(req, res) {
   const clientId = String(body.client_id || "").trim() ||
     `srv-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
-  // ── Durable save FIRST — before Monday, so nothing downstream can lose it.
+  // ── Durable save FIRST — before the CRM, so nothing downstream can lose it.
   const stored = await upsertLead({
     client_id: clientId,
     full_name: fullName,
@@ -345,7 +328,8 @@ export default async function handler(req, res) {
     raw: body,
     status: "received",
   });
-  // Replay dedup: this submission already produced a Monday item — don't repeat.
+  // Replay dedup: this submission already produced a CRM lead — don't repeat.
+  // (monday_item_id and "monday_ok" are kept names: the CRM item id, same numbering.)
   if (stored && stored.monday_item_id) {
     // The upsert above just reset status to "received"; put the truth back so
     // the status column stays readable in triage.
@@ -353,86 +337,22 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, item_id: stored.monday_item_id, deduped: true });
   }
 
-  // Phone-window dedup: same number already landed a Monday item moments ago —
-  // this is a duplicate submission, not a new lead. Skip Monday + Make so the
+  // Phone-window dedup: same number already landed a CRM lead moments ago —
+  // this is a duplicate submission, not a new lead. Skip the CRM + Make so the
   // customer isn't added repeatedly and messaged repeatedly.
   if (await phoneRecentlyLanded(phoneNorm, clientId)) {
-    console.log(`[lead] skipping duplicate for ${phoneNorm} (recent Monday item exists)`);
+    console.log(`[lead] skipping duplicate for ${phoneNorm} (recent CRM lead exists)`);
     await patchLead(clientId, { status: "dup_phone" });
     return res.status(200).json({ ok: true, deduped: true, reason: "recent-phone" });
   }
 
   const lead = { body, data, fullName, phoneNorm, source, adName, adsetName, campaignName, clientId, stored };
-  // With a CRM API token the lead goes in through the portal, which writes it to Monday;
-  // without one the landing keeps writing to Monday itself.
-  if (portalEnabled()) return createThroughPortal(req, res, lead);
-
-  const token = process.env.MONDAY_API_TOKEN;
-  if (!token) {
-    console.error("[lead] MONDAY_API_TOKEN env var is not set");
-    return res.status(500).json({ error: "server-misconfigured" });
+  if (!portalEnabled()) {
+    console.error("[lead] CRM_API_TOKEN env var is not set");
+    await patchLead(clientId, { status: "portal_not_configured" });
+    return res.status(500).json({ error: "server-misconfigured", saved: !!stored });
   }
-
-  // Always-populated columns: phone, date, source, and platform ("אורגני" for
-  // organic). The ad/adset/campaign columns are only included when the frontend
-  // captured real attribution from the URL, else they stay empty in Monday.
-  const columnValues = {
-    [COL.platform]: String(body.platform || "אורגני"),
-    [COL.phone]:    { phone: phoneNorm, countryShortName: "IL" },
-    [COL.date]:     nowInJerusalem(),
-    [COL.source]:   { label: source },
-  };
-  if (adName)       columnValues[COL.adName]   = adName;
-  if (adsetName)    columnValues[COL.adset]    = adsetName;
-  if (campaignName) columnValues[COL.campaign] = campaignName;
-
-  const mutation = `mutation ($name: String!, $cols: JSON!) {
-    create_item(
-      board_id: ${BOARD_ID},
-      group_id: "${GROUP_ID}",
-      item_name: $name,
-      column_values: $cols,
-      create_labels_if_missing: true
-    ) { id }
-  }`;
-
-  try {
-    const mondayRes = await fetch(MONDAY_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": token,
-        "API-Version": "2024-01",
-      },
-      body: JSON.stringify({
-        query: mutation,
-        variables: { name: fullName, cols: JSON.stringify(columnValues) },
-      }),
-    });
-
-    const out = await mondayRes.json();
-
-    if (!mondayRes.ok || out.errors || out.error_message) {
-      console.error("[lead] monday error:", JSON.stringify(out));
-      await patchLead(clientId, { status: "monday_failed" });
-      return res.status(502).json({ error: "monday-failed", detail: out, saved: !!stored });
-    }
-
-    const itemId = out?.data?.create_item?.id;
-    if (!itemId) {
-      console.error("[lead] monday returned no item id:", JSON.stringify(out));
-      await patchLead(clientId, { status: "monday_no_id" });
-      return res.status(502).json({ error: "monday-no-id", detail: out, saved: !!stored });
-    }
-
-    console.log(`[lead] created Monday item ${itemId} for "${fullName}" (${phoneNorm})`);
-    await patchLead(clientId, { monday_item_id: itemId, status: "monday_ok" });
-    return finishLead(req, res, lead, itemId);
-  } catch (err) {
-    console.error("[lead] exception:", err?.message || err);
-    await patchLead(clientId, { status: "monday_error" });
-    return res.status(500).json({ error: "internal", message: String(err?.message || err), saved: !!stored });
-  }
+  return createThroughPortal(req, res, lead);
 }
 
 

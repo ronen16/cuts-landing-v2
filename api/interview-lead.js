@@ -1,8 +1,8 @@
 // The interview landing page (cuts-interview.vercel.app, its own static Vercel project)
 // posts its form here instead of straight to Make, so its leads get what this site's
 // leads get: a durable row in landing_leads before anything else, and the two-minute
-// phone dedup. Make scenario 10095394 still creates the Monday item and sends the
-// WhatsApp; this endpoint forwards the page's form fields to its hook unchanged.
+// phone dedup. Make scenario 10095394 still creates the lead (through the portal) and
+// sends the WhatsApp; this endpoint forwards the page's form fields to its hook unchanged.
 import {
   normalizePhone,
   patchLead,
