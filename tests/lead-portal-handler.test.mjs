@@ -5,9 +5,7 @@ import handler from '../api/lead.js';
 const realFetch = globalThis.fetch;
 let calls;
 
-function respond(status, body) {
-  return { ok: status < 300, status, json: async () => body, text: async () => JSON.stringify(body) };
-}
+const respond = (status, body) => Response.json(body, { status });
 
 beforeEach(() => {
   calls = [];

@@ -4,11 +4,11 @@
 // phone dedup. Make scenario 10095394 still creates the lead (through the portal) and
 // sends the WhatsApp; this endpoint forwards the page's form fields to its hook unchanged.
 import {
+  claimLead,
   normalizePhone,
   patchLead,
   phoneRecentlyLanded,
   resolveSource,
-  upsertLead,
 } from "./lead.js";
 
 export const INTERVIEW_MAKE_HOOK = "https://hook.eu2.make.com/ytvpffwlvyon65av1pigm8j83gonhxem";
@@ -90,7 +90,11 @@ export default async function handler(req, res) {
 
   const clientId = fields.event_id || `srv-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   const row = interviewRow(fields, clientId);
-  await upsertLead(row);
+  const claim = await claimLead(row);
+  if (claim.state === "landed" || claim.state === "busy") {
+    // Always ok: on any refusal the page posts to Make by itself, which would make a second lead.
+    return res.status(200).json({ ok: true, deduped: true });
+  }
 
   if (await phoneRecentlyLanded(row.phone_normalized, clientId)) {
     console.log(`[interview-lead] skipping duplicate for ${row.phone_normalized}`);

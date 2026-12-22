@@ -180,25 +180,68 @@ function supabaseHeaders(extra) {
   };
 }
 
-// Upsert a lead (idempotent on client_id) and return the stored row (or null).
-export async function upsertLead(row) {
-  if (!supabaseConfigured()) return null;
+// One request on the leads table: its rows, or null when the store cannot answer.
+async function leadRows(query, init = {}) {
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/${LEADS_TABLE}?on_conflict=client_id`, {
-      method: "POST",
-      headers: supabaseHeaders({ Prefer: "resolution=merge-duplicates,return=representation" }),
-      body: JSON.stringify(row),
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${LEADS_TABLE}?${query}`, {
+      ...init,
+      headers: supabaseHeaders(init.headers),
     });
     if (!r.ok) {
-      console.error(`[lead] supabase upsert failed: ${r.status} ${(await r.text()).slice(0, 200)}`);
+      console.error(`[lead] store refused: ${r.status} ${(await r.text()).slice(0, 200)}`);
       return null;
     }
     const rows = await r.json();
-    return Array.isArray(rows) ? rows[0] : rows;
+    return Array.isArray(rows) ? rows : [rows];
   } catch (e) {
-    console.error("[lead] supabase upsert exception:", (e && e.message) || e);
+    console.error("[lead] store exception:", (e && e.message) || e);
     return null;
   }
+}
+
+// ── One send owns a lead ───────────────────────────────────────────────────
+// The browser sends a lead again when its first answer is slow, so two sends of one lead can
+// run at the same moment (12/12 and 21/12/2026: two opening videos to one person). The first
+// send to store the row owns the lead; the database's unique client_id decides, whatever the
+// timing. A later send may take a lead over only when the one before it failed, or died
+// without a word, and again only one of them can.
+const LANDED = new Set(["monday_ok", "make_ok", "dup_phone"]);
+const CLAIM_DEAD_MS = 60000;
+const CLAIMED_AT = encodeURIComponent("raw->>claimed_at");
+
+// Stores the lead and says whose it is: "first" and "again" (after a failure) go on and make
+// it, "landed" and "busy" (another send is at it) stop. "unknown" is a store that cannot
+// answer: the lead goes on, and the portal's own key keeps it single.
+export async function claimLead(row) {
+  if (!supabaseConfigured()) return { state: "unknown", row: null };
+  const claim = { ...row, raw: { ...row.raw, claimed_at: new Date().toISOString() } };
+  const stored = await leadRows("on_conflict=client_id", {
+    method: "POST",
+    headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
+    body: JSON.stringify(claim),
+  });
+  if (!stored) return { state: "unknown", row: null };
+  if (stored.length) return { state: "first", row: stored[0] };
+  return takeOverLead(claim);
+}
+
+async function takeOverLead(claim) {
+  const own = `client_id=eq.${encodeURIComponent(claim.client_id)}`;
+  const [held] = (await leadRows(`${own}&limit=1`)) || [];
+  if (!held) return { state: "unknown", row: null };
+  if (held.monday_item_id || LANDED.has(held.status)) return { state: "landed", row: held };
+  const claimedAt = (held.raw || {}).claimed_at;
+  const heldForMs = Date.now() - Date.parse(claimedAt || held.created_at);
+  if (held.status === "received" && heldForMs < CLAIM_DEAD_MS) return { state: "busy", row: held };
+  // Only while the row is still as it was read: of two sends that both saw the failure, one wins.
+  const same = claimedAt ? `eq.${encodeURIComponent(claimedAt)}` : "is.null";
+  const taken = await leadRows(`${own}&status=eq.${encodeURIComponent(held.status)}&${CLAIMED_AT}=${same}`, {
+    method: "PATCH",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify(claim),
+  });
+  if (!taken) return { state: "unknown", row: held };
+  return taken.length ? { state: "again", row: taken[0] } : { state: "busy", row: held };
 }
 
 // Defense in depth against the customer being spammed. A correct submit creates
@@ -207,9 +250,9 @@ export async function upsertLead(row) {
 // item + fire a WhatsApp for each. Returns true when this phone already produced
 // a CRM lead within the last `windowMs`, or reached Make from the interview page
 // (api/interview-lead.js: Make makes that CRM lead, so its row says make_ok).
-// Note: this can't catch a same-instant burst (none of the racing rows has a
-// monday_item_id yet) — the client-side re-entry guard handles that; this covers
-// duplicates that arrive seconds apart.
+// Note: this can't catch a same-instant burst of different client ids (none of the
+// racing rows has a monday_item_id yet) — the client-side re-entry guard handles that;
+// this covers duplicates that arrive seconds apart. One lead sent twice is claimLead's.
 export async function phoneRecentlyLanded(phoneNorm, clientId, windowMs = 120000) {
   if (!supabaseConfigured() || !phoneNorm) return false;
   const since = new Date(Date.now() - windowMs).toISOString();
@@ -247,7 +290,7 @@ export async function patchLead(clientId, patch) {
   }
 }
 
-function nowInJerusalem() {
+function inJerusalem(moment) {
   // The CRM's date column (Monday's format) expects { date: "YYYY-MM-DD", time: "HH:MM:SS" }.
   // Vercel functions run in UTC; format explicitly in Asia/Jerusalem.
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -255,7 +298,7 @@ function nowInJerusalem() {
     year: "numeric", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit", second: "2-digit",
     hour12: false,
-  }).formatToParts(new Date());
+  }).formatToParts(moment);
   const g = (t) => parts.find((p) => p.type === t).value;
   return { date: `${g("year")}-${g("month")}-${g("day")}`, time: `${g("hour")}:${g("minute")}:${g("second")}` };
 }
@@ -312,7 +355,7 @@ export default async function handler(req, res) {
     `srv-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
   // ── Durable save FIRST — before the CRM, so nothing downstream can lose it.
-  const stored = await upsertLead({
+  const claim = await claimLead({
     client_id: clientId,
     full_name: fullName,
     phone: phoneRaw,
@@ -328,14 +371,17 @@ export default async function handler(req, res) {
     raw: body,
     status: "received",
   });
-  // Replay dedup: this submission already produced a CRM lead — don't repeat.
-  // (monday_item_id and "monday_ok" are kept names: the CRM item id, same numbering.)
-  if (stored && stored.monday_item_id) {
-    // The upsert above just reset status to "received"; put the truth back so
-    // the status column stays readable in triage.
-    await patchLead(clientId, { status: "monday_ok" });
-    return res.status(200).json({ ok: true, item_id: stored.monday_item_id, deduped: true });
+  if (claim.state === "landed") {
+    // (monday_item_id and "monday_ok" are kept names: the CRM item id, same numbering.)
+    const itemId = claim.row.monday_item_id;
+    return res.status(200).json({ ok: true, ...(itemId ? { item_id: itemId } : {}), deduped: true });
   }
+  if (claim.state === "busy") {
+    // Not an ok: the browser keeps its copy until the send that owns the lead has ended.
+    res.setHeader("Retry-After", "30");
+    return res.status(409).json({ error: "in-progress", saved: true });
+  }
+  const stored = claim.row;
 
   // Phone-window dedup: same number already landed a CRM lead moments ago —
   // this is a duplicate submission, not a new lead. Skip the CRM + Make so the
@@ -346,7 +392,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, deduped: true, reason: "recent-phone" });
   }
 
-  const lead = { body, data, fullName, phoneNorm, source, adName, adsetName, campaignName, clientId, stored };
+  const lead = { body, data, fullName, phoneNorm, source, adName, adsetName, campaignName, clientId, claim };
   if (!portalEnabled()) {
     console.error("[lead] CRM_API_TOKEN env var is not set");
     await patchLead(clientId, { status: "portal_not_configured" });
@@ -357,7 +403,8 @@ export default async function handler(req, res) {
 
 
 async function createThroughPortal(req, res, lead) {
-  const { body, fullName, phoneNorm, source, adName, adsetName, campaignName, clientId, stored } = lead;
+  const { body, fullName, phoneNorm, source, adName, adsetName, campaignName, clientId, claim } = lead;
+  const stored = claim.row;
   try {
     const payload = buildPortalCreate({
       fullName,
@@ -367,7 +414,9 @@ async function createThroughPortal(req, res, lead) {
       adName,
       adsetName,
       campaignName,
-      now: nowInJerusalem(),
+      // The moment the row was stored, not now: a retry has to repeat the portal's request word
+      // for word, or its key is refused as one used for something else.
+      now: inJerusalem(stored?.created_at ? new Date(stored.created_at) : new Date()),
     });
     const made = await createPortalLead(payload, clientId, { token: process.env.CRM_API_TOKEN.trim() });
     if (!made.ok) {
@@ -381,6 +430,11 @@ async function createThroughPortal(req, res, lead) {
       ...(itemId ? { monday_item_id: itemId } : {}),
       status: made.pending ? "portal_pending" : "monday_ok",
     });
+    // The portal had made it for an earlier send, which greeted it too, unless that send is known
+    // to have failed.
+    if (made.replayed && claim.state !== "again") {
+      return res.status(200).json({ ok: true, item_id: itemId, deduped: true });
+    }
     return finishLead(req, res, lead, itemId);
   } catch (err) {
     console.error("[lead] portal exception:", err?.message || err);

@@ -50,11 +50,11 @@ test('the key is the submission id, visible ASCII, at most 100 characters', () =
   assert.equal(idempotencyKey('x'.repeat(200)).length, 100);
 });
 
-function fakeFetch(status, body) {
+function fakeFetch(status, body, headers = {}) {
   const calls = [];
   const fetchImpl = async (url, init) => {
     calls.push({ url, init });
-    return { status, json: async () => body };
+    return Response.json(body, { status, headers });
   };
   return { calls, fetchImpl };
 }
@@ -62,7 +62,7 @@ function fakeFetch(status, body) {
 test('201 is a made lead with its item id, sent with the bearer token and the key', async () => {
   const { calls, fetchImpl } = fakeFetch(201, { ok: true, item: { id: 9300000101 } });
   const made = await createPortalLead({ name: 'x' }, 'cid-1', { token: 'cuts_crm_t', fetchImpl, baseUrl: 'https://p.test/v1' });
-  assert.deepEqual(made, { ok: true, pending: false, itemId: 9300000101 });
+  assert.deepEqual(made, { ok: true, pending: false, itemId: 9300000101, replayed: false });
   assert.equal(calls[0].url, 'https://p.test/v1/boards/5091244482/items');
   assert.equal(calls[0].init.headers.Authorization, 'Bearer cuts_crm_t');
   assert.equal(calls[0].init.headers['Idempotency-Key'], 'landing-cid-1');
@@ -70,7 +70,12 @@ test('201 is a made lead with its item id, sent with the bearer token and the ke
 
 test('202 counts as received, with the id when the API knows it', async () => {
   const { fetchImpl } = fakeFetch(202, { ok: false, error: 'pending', item_id: 9300000102 });
-  assert.deepEqual(await createPortalLead({}, 'c', { token: 't', fetchImpl }), { ok: true, pending: true, itemId: 9300000102 });
+  assert.deepEqual(await createPortalLead({}, 'c', { token: 't', fetchImpl }), { ok: true, pending: true, itemId: 9300000102, replayed: false });
+});
+
+test('a lead the portal had already made for this key says so', async () => {
+  const { fetchImpl } = fakeFetch(201, { ok: true, item: { id: 7 } }, { 'Idempotent-Replay': 'true' });
+  assert.equal((await createPortalLead({}, 'c', { token: 't', fetchImpl })).replayed, true);
 });
 
 test('a refusal is a failure with the API error', async () => {
@@ -79,6 +84,6 @@ test('a refusal is a failure with the API error', async () => {
 });
 
 test('a body that is not JSON still reports the status', async () => {
-  const fetchImpl = async () => ({ status: 503, json: async () => { throw new Error('html'); } });
+  const fetchImpl = async () => new Response('<html>', { status: 503 });
   assert.deepEqual(await createPortalLead({}, 'c', { token: 't', fetchImpl }), { ok: false, status: 503, error: 'http-503' });
 });

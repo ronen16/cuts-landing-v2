@@ -100,8 +100,8 @@ function getAttribution() {
 // ── Never-lose-a-lead safety net ────────────────────────────────────────────
 // A lead can fail to reach the server (network drop / crash). We stamp each
 // submission with a client_id, and if the send fails we stash the payload in
-// localStorage and re-post it on the next page load. The server upserts on
-// client_id so replays are idempotent — no duplicate leads.
+// localStorage and re-post it on the next page load. The server lets one send of a
+// client_id make the lead, so a replay never makes a second one.
 const PENDING_LEADS_KEY = "cuts_pending_leads";
 
 function newClientId() {
@@ -122,22 +122,19 @@ function savePendingLead(payload) {
   }
 }
 async function drainPendingLeads() {
-  const arr = readPendingLeads();
-  if (!arr.length) return;
-  const remaining = [];
-  for (const p of arr) {
+  for (const lead of readPendingLeads()) {
     try {
       const r = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(p),
+        body: JSON.stringify(lead),
       });
-      if (!r.ok) remaining.push(p); // server got it or not; keep to retry — dedup on client_id
+      // Only a confirmed lead leaves the queue: the form may have added to it meanwhile.
+      if (r.ok) writePendingLeads(readPendingLeads().filter((p) => p.client_id !== lead.client_id));
     } catch (_) {
-      remaining.push(p);
+      // Offline: it stays for the next page load.
     }
   }
-  writePendingLeads(remaining);
 }
 if (typeof window !== "undefined") {
   window.addEventListener("load", () => { drainPendingLeads(); });
