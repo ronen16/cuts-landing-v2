@@ -1,6 +1,6 @@
 import { webkit, devices } from 'playwright';
 
-const URL = 'https://www.cuts.co.il/';
+const URL = 'https://lp.cuts.co.il/';
 const iPhone = devices['iPhone 13'];
 
 const browser = await webkit.launch();

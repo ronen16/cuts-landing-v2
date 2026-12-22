@@ -48,7 +48,10 @@
 > - Quick data check (no device needed):
 >   `curl -s -H 'Accept: application/vnd.github.raw' "https://api.github.com/repos/ronen16/cuts-landing-v2/contents/live-overrides.json?ref=main" | grep -c contenteditable`
 >   → must be **0**. Anything >0 means the poison is back in published data.
-> - On a real iPhone: open `https://www.cuts.co.il/?diag=1`, tap a form field.
+> - Since 23/12/2026 cuts-uptime looks for it by itself, once a day and after every publish
+>   (`form_taps.py` there): it counts the changes near each form, since only a real iPhone
+>   drops the taps.
+> - On a real iPhone: open `https://lp.cuts.co.il/?diag=1`, tap a form field.
 >   A healthy tap shows `FOCUS ✓ input | muts=1` (the lone `attr:style @input` is the
 >   focus ring). A recurrence shows `NO-FOCUS ✗` with a high `muts` count and
 >   `attr:contenteditable @span` dominating. (The `CE-TRACE` write-tracer that pinned

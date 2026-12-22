@@ -5,7 +5,7 @@ const context = await browser.newContext({ ...iPhone, viewport: { width: 390, he
 const page = await context.newPage();
 const logs = [];
 page.on('console', (m) => logs.push(`[${m.type()}] ${m.text()}`));
-await page.goto('https://www.cuts.co.il/', { waitUntil: 'networkidle' });
+await page.goto('https://lp.cuts.co.il/', { waitUntil: 'networkidle' });
 await page.waitForTimeout(2500);
 
 async function tapTest(name, selector) {
