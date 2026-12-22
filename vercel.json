@@ -11,6 +11,13 @@
   ],
   "headers": [
     {
+      "source": "/(.*)",
+      "missing": [{ "type": "host", "value": "www\\.cuts\\.co\\.il" }],
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
       "source": "/(a|b|c|d)",
       "headers": [
         { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate, max-age=0" }

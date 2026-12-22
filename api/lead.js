@@ -4,6 +4,7 @@
 // CRM_API_TOKEN the lead stays in landing_leads and the form gets a 500.
 
 import { createHash, timingSafeEqual } from "node:crypto";
+import { ADDRESSES } from "../lib/addresses.js";
 import { buildPortalCreate, createPortalLead, portalEnabled } from "../lib/portal-lead.js";
 
 // ── Meta Conversions API ───────────────────────────────────────────────────────
@@ -62,6 +63,12 @@ export function resolveSource(body) {
   return "דף נחיתה";
 }
 
+// For a form that does not name its page: the address the browser says it sent from.
+function sendingPage(req) {
+  const { origin } = req.headers || {};
+  return `${origin === ADDRESSES.ads ? origin : ADDRESSES.site}/`;
+}
+
 async function sendLeadToMeta({ body, phoneNorm, email, fullName, clientId, req }) {
   if (!metaEnabled()) return { sent: false, reason: "disabled" };
   const token = process.env.META_CAPI_TOKEN;
@@ -89,7 +96,7 @@ async function sendLeadToMeta({ body, phoneNorm, email, fullName, clientId, req 
     action_source: "website",
     // The same id the browser pixel reports, so Meta collapses the pair into one.
     event_id: clientId,
-    event_source_url: body.page_url || "https://www.cuts.co.il/",
+    event_source_url: body.page_url || sendingPage(req),
     user_data: userData,
   };
 

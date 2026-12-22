@@ -54,7 +54,7 @@
   if (/[?&]hm_view=1/.test(location.search)) return;
 
   try {
-    // Ronen editing in admin mode must not pollute the data.
+    // Editing in admin mode must not pollute the data.
     var adminState = JSON.parse(localStorage.getItem("cuts_admin_v1") || "{}");
     if (adminState.unlocked) return;
 
@@ -95,7 +95,7 @@
 
   function cleanToken(value) {
     // Hebrew and spaces are allowed because Meta's {{campaign.name}} and
-    // {{ad.name}} expand to the names Ronen typed in Ads Manager — stripping
+    // {{ad.name}} expand to the names typed in Ads Manager — stripping
     // them left "קמפיין 25.08.26" as a bare "25.08.26", or nothing at all.
     return String(value || "").toLowerCase().replace(/[^a-z0-9֐-׿._:\- ]/g, "").trim();
   }

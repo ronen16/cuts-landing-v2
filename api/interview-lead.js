@@ -1,8 +1,9 @@
-// The interview landing page (cuts-interview.vercel.app, its own static Vercel project)
+// The interview landing page (interview.cuts.co.il, its own static Vercel project)
 // posts its form here instead of straight to Make, so its leads get what this site's
 // leads get: a durable row in landing_leads before anything else, and the two-minute
 // phone dedup. Make scenario 10095394 still creates the lead (through the portal) and
 // sends the WhatsApp; this endpoint forwards the page's form fields to its hook unchanged.
+import { INTERVIEW_ORIGINS } from "../lib/addresses.js";
 import {
   claimLead,
   normalizePhone,
@@ -13,10 +14,6 @@ import {
 
 export const INTERVIEW_MAKE_HOOK = "https://hook.eu2.make.com/ytvpffwlvyon65av1pigm8j83gonhxem";
 
-const ALLOWED_ORIGINS = new Set([
-  "https://cuts-interview.vercel.app",
-  "https://cuts-interview-cuts-projects1.vercel.app",
-]);
 const ATTRIBUTION_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id", "fbclid"];
 
 function text(value) {
@@ -54,7 +51,7 @@ export function interviewRow(fields, clientId) {
 function allowOrigin(req, res) {
   const origin = text((req.headers || {}).origin);
   res.setHeader("Vary", "Origin");
-  if (ALLOWED_ORIGINS.has(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
+  if (INTERVIEW_ORIGINS.has(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
 }
 
 async function forwardToMake(fields) {
