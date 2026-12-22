@@ -243,7 +243,7 @@ function CinCTABanner({ form }) {
 
               <div style={{ marginTop: 48, display: "grid", gap: 14 }}>
                 {[
-                  ["24h", "חזרנו אליכם"],
+                  ["בהקדם", "נחזור אליכם"],
                   ["30 דק׳", "שיחת ייעוץ"],
                   ["0 ₪", "הכל חינם"],
                 ].map(([v, l], i) => (
@@ -259,7 +259,7 @@ function CinCTABanner({ form }) {
               <div style={{ background: "var(--card)", padding: 40, borderRadius: 4, display: "flex", flexDirection: "column", justifyContent: "center", border: "1px solid var(--accent)" }}>
                 <div style={{ fontSize: 60, color: "var(--accent)", marginBottom: 16 }}>●</div>
                 <h3 className="display" style={{ fontSize: 36, margin: "0 0 12px", fontWeight: 900 }}>THAT'S A WRAP.</h3>
-                <p style={{ fontSize: 17, lineHeight: 1.6, opacity: 0.75 }}>קיבלנו את הבקשה. מפיק בכיר יצור איתך קשר תוך 24 שעות.</p>
+                <p style={{ fontSize: 17, lineHeight: 1.6, opacity: 0.75 }}>קיבלנו את הבקשה. נחזור אליכם בהקדם לתאם מועד.</p>
               </div>
             ) : (
               <form onSubmit={submit} style={{ background: "var(--card)", padding: 32, borderRadius: 4, display: "flex", flexDirection: "column", gap: 14 }}>

@@ -216,7 +216,7 @@ function EdCTABanner({ form }) {
         <div style={{ textAlign: "center", marginBottom: 48 }}>
           <span className="mono" style={{ fontSize: 13, opacity: 0.5 }}>§ 04 — צרו קשר</span>
           <h2 className="display" style={{ fontSize: "clamp(40px, 6vw, 84px)", margin: "12px 0 16px", letterSpacing: "-0.03em" }}>
-            השאירו פרטים.<br/>נחזור אליכם היום.
+            השאירו פרטים.<br/>נחזור אליכם בהקדם.
           </h2>
           <p style={{ fontSize: 18, opacity: 0.7, margin: 0 }}>שיחת ייעוץ של 30 דקות · חינם · בלי התחייבות</p>
         </div>
@@ -225,7 +225,7 @@ function EdCTABanner({ form }) {
           <div style={{ textAlign: "center", padding: 60, background: "#FFD500", borderRadius: 4, border: "2px solid #0A0A0A" }}>
             <div style={{ fontSize: 56, marginBottom: 12 }}>✓</div>
             <h3 className="display" style={{ fontSize: 40, margin: "0 0 12px" }}>תודה — קיבלנו!</h3>
-            <p style={{ fontSize: 16, margin: 0, opacity: 0.85 }}>ניצור קשר תוך 24 שעות.</p>
+            <p style={{ fontSize: 16, margin: 0, opacity: 0.85 }}>נחזור אליכם בהקדם לתאם מועד.</p>
           </div>
         ) : (
           <form onSubmit={submit} style={{

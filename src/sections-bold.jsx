@@ -271,7 +271,7 @@ function Hero({ onCTAClick }) {
             <span style={{ width: 4, height: 4, borderRadius: "50%", background: "var(--accent)", opacity: 0.6 }} />
             <span>30 דקות, ללא עלות</span>
             <span style={{ width: 4, height: 4, borderRadius: "50%", background: "var(--accent)", opacity: 0.6 }} />
-            <span>נחזור אליך תוך 24 שעות</span>
+            <span>נחזור אליכם בהקדם</span>
           </p>
         </div>
       </div>
@@ -2953,7 +2953,7 @@ function StudioBookingLead({ form }) {
                 קיבלנו את הפרטים שלך.
               </h3>
               <p style={{ fontSize: 17, opacity: 0.7, margin: 0 }}>
-                ניצור קשר תוך 24 שעות לתיאום שיחת אבחון של 30 דקות.
+                נחזור אליכם בהקדם לתאם מועד לשיחת אבחון של 30 דקות.
               </p>
             </div> :
 
@@ -3212,7 +3212,7 @@ function MiniLeadStripe({ form }) {
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </span>
-            <span style={{ fontSize: 17, fontWeight: 700 }}>תודה! נחזור אליך תוך 24 שעות.</span>
+            <span style={{ fontSize: 17, fontWeight: 700 }}>תודה! נחזור אליכם בהקדם לתאם מועד.</span>
           </div> :
 
         <div className="mini-lead-row" style={{
@@ -3386,8 +3386,9 @@ function InlineLeadForm({ form }) {
             </h2>
 
             <p style={{ fontSize: 17, lineHeight: 1.65, opacity: 0.78, margin: "0 0 28px", maxWidth: 460 }}>
-              השאר פרטים, ונחזור אליך תוך 24 שעות לקביעת שיחת אבחון של 30 דקות —
-              בלי שיחת מכירה לוחצת, בלי התחייבות.
+              השאירו פרטים ונחזור אליכם בהקדם לתאם מועד<br />
+              לשיחת אבחון ללא עלות.<br />
+              בלי שיחת מכירה לוחצת, ובלי התחייבות.
             </p>
 
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 12 }}>
@@ -3416,7 +3417,7 @@ function InlineLeadForm({ form }) {
               <div style={{ fontSize: 56, marginBottom: 10, fontWeight: 900 }}>✓</div>
               <h3 className="display" style={{ fontSize: 36, margin: "0 0 12px", fontWeight: 900 }}>קיבלנו!</h3>
               <p style={{ fontSize: 16, lineHeight: 1.6, opacity: 0.85, margin: 0 }}>
-                נחזור אליך תוך 24 שעות לקביעת שיחה.
+                נחזור אליכם בהקדם לתאם מועד.
               </p>
             </div> :
 
@@ -3453,7 +3454,7 @@ function InlineLeadForm({ form }) {
               fontSize: 12, opacity: 0.5, margin: "2px 0 0",
               textAlign: "center", lineHeight: 1.6
             }}>
-                אין שיחת מכירה לוחצת · נחזור תוך 24 שעות
+                אין שיחת מכירה לוחצת · נחזור אליכם בהקדם לתאם מועד
               </p>
             </form>
           }
@@ -3560,7 +3561,7 @@ function FinalCTA({ form, onCTAClick }) {
                   <span style={{ color: "var(--accent)" }}>✓</span> שיחת אבחון 30 דק׳
                 </span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ color: "var(--accent)" }}>✓</span> מענה תוך 24ש׳
+                  <span style={{ color: "var(--accent)" }}>✓</span> נחזור אליכם בהקדם
                 </span>
               </div>
             </div>}
@@ -3577,8 +3578,8 @@ function FinalCTA({ form, onCTAClick }) {
               <div style={{ fontSize: 64, marginBottom: 12, fontWeight: 900 }}>✓</div>
               <h3 className="display" style={{ fontSize: 44, margin: "0 0 16px", fontWeight: 900 }}>קיבלנו!</h3>
               <p style={{ fontSize: 18, lineHeight: 1.6, opacity: 0.85, margin: 0 }}>
-                נחזור אליך תוך 24 שעות לקביעת שיחה.
-                אין שיחת מכירה לוחצת — רק שיחת אבחון אמיתית.
+                נחזור אליכם בהקדם לתאם מועד.
+                אין שיחת מכירה לוחצת, רק שיחת אבחון אמיתית.
               </p>
             </div> :
 
@@ -3667,7 +3668,7 @@ function FinalCTA({ form, onCTAClick }) {
                     <span style={{ color: "var(--accent)" }}>✓</span> 30 דקות
                   </span>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    <span style={{ color: "var(--accent)" }}>✓</span> מענה תוך 24ש׳
+                    <span style={{ color: "var(--accent)" }}>✓</span> נחזור אליכם בהקדם
                   </span>
                 </div>
                 <p className="mono" style={{

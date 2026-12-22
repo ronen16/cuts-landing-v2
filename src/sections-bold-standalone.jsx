@@ -1495,8 +1495,8 @@ function FinalCTA({ form }) {
                 <div style={{ fontSize: 56, marginBottom: 12, color: "var(--accent)" }}>✓</div>
                 <h3 className="display" style={{ fontSize: 36, margin: "0 0 12px", color: "var(--accent)" }}>קיבלנו!</h3>
                 <p style={{ fontSize: 17, lineHeight: 1.6, opacity: 0.85 }}>
-                  נחזור אליך תוך 24 שעות לקביעת שיחה.
-                  אין שיחת מכירה לוחצת — רק שיחת אבחון אמיתית.
+                  נחזור אליכם בהקדם לתאם מועד.
+                  אין שיחת מכירה לוחצת, רק שיחת אבחון אמיתית.
                 </p>
               </div>
             ) : (
