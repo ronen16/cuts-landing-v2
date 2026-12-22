@@ -5,7 +5,7 @@
 
 import { createHash, timingSafeEqual } from "node:crypto";
 import { ADDRESSES } from "../lib/addresses.js";
-import { buildPortalCreate, createPortalLead, portalEnabled } from "../lib/portal-lead.js";
+import { buildPortalCreate, createPortalLead, leadPlace, portalEnabled } from "../lib/portal-lead.js";
 
 // ── Meta Conversions API ───────────────────────────────────────────────────────
 // The browser pixel misses whatever an ad blocker or ITP eats, and it can only offer
@@ -354,6 +354,9 @@ export default async function handler(req, res) {
 
   // Shared fields used by both the durable store and the CRM.
   const source = resolveSource(body);
+  // Kept on the row as the portal gets it: it enters a lead that got stuck from its row, and the
+  // same key with other words is refused.
+  const platform = leadPlace(body, source);
   const phoneNorm = normalizePhone(phoneRaw);
   const adName       = String(body.adName       || "").trim();
   const adsetName    = String(body.adsetName    || "").trim();
@@ -368,7 +371,7 @@ export default async function handler(req, res) {
     phone: phoneRaw,
     phone_normalized: phoneNorm,
     email: String(data.email || "").trim() || null,
-    platform: String(body.platform || "אורגני"),
+    platform,
     source,
     ad_name: adName || null,
     adset_name: adsetName || null,
@@ -399,7 +402,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, deduped: true, reason: "recent-phone" });
   }
 
-  const lead = { body, data, fullName, phoneNorm, source, adName, adsetName, campaignName, clientId, claim };
+  const lead = { body, data, fullName, phoneNorm, platform, source, adName, adsetName, campaignName, clientId, claim };
   if (!portalEnabled()) {
     console.error("[lead] CRM_API_TOKEN env var is not set");
     await patchLead(clientId, { status: "portal_not_configured" });
@@ -410,13 +413,13 @@ export default async function handler(req, res) {
 
 
 async function createThroughPortal(req, res, lead) {
-  const { body, fullName, phoneNorm, source, adName, adsetName, campaignName, clientId, claim } = lead;
+  const { fullName, phoneNorm, platform, source, adName, adsetName, campaignName, clientId, claim } = lead;
   const stored = claim.row;
   try {
     const payload = buildPortalCreate({
       fullName,
       phoneNorm,
-      platform: String(body.platform || "אורגני"),
+      platform,
       source,
       adName,
       adsetName,

@@ -391,6 +391,8 @@ function useForm() {
           platform:     platformFromAttribution(attr),
           dateCreated:  new Date().toISOString(),
           source:       "cuts.co.il-landing",
+          page_name:    "דף הנחיתה",
+          page_url:     window.location.origin + window.location.pathname,
           ab_variant:   getVariant(),
           client_id:    clientId,
           // Full attribution snapshot for traceability / future analytics.

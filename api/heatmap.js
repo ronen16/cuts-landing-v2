@@ -2,12 +2,14 @@
 // POST: ingest click/scroll/rage/move/form batches from the self-hosted collector.
 // GET ?mode=agg: aggregated data for the viewer (requires HEATMAP_VIEW_KEY).
 // GET ?mode=trends: per-day sessions/clicks/leads for the same slice.
+// GET ?mode=visits: visitors of every page and where they came from, the site's pages too.
 //
 // Same raw-fetch Supabase pattern as api/lead.js — service key stays
 // server-side, and a missing env config degrades to a no-op rather than
 // an error the collector would retry against.
 
 import { createHash } from "node:crypto";
+import { ADDRESSES } from "../lib/addresses.js";
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -461,6 +463,7 @@ async function handleGet(req, res) {
   if ((req.query || {}).mode === "purge") return handlePurge(req, res);
   const slice = sliceOf(req);
   if ((req.query || {}).mode === "trends") return handleTrends(res, slice);
+  if ((req.query || {}).mode === "visits") return handleVisits(res, slice);
   return handleAgg(res, slice);
 }
 
@@ -535,7 +538,7 @@ async function handleAgg(res, slice) {
   if (pagesRes.ok) {
     for (const row of await pagesRes.json()) {
       const clean = cleanPage(row && row.page);
-      if (clean) pageSet.add(clean);
+      if (clean && !clean.startsWith(SITE_PAGES)) pageSet.add(clean);
     }
   }
   const pages = [...pageSet].sort((a, b) =>
@@ -672,6 +675,78 @@ async function handleTrends(res, slice) {
     days: slice.windowDays,
     series,
   });
+}
+
+// ── Visits of every page ─────────────────────────────────────────────────────
+// A visitor is a session with a scroll row, as in the other modes. The site keeps its visits
+// here too: one such row for each page it opens (its /api/visit), named under SITE_PAGES. They
+// have no map, so the map's page picker leaves them out.
+const SITE_PAGES = "/www/";
+// The store gives this many rows at a time, whatever limit it is asked for.
+const ROWS_AT_ONCE = 1000;
+
+const SOURCE_NAMES = [
+  [/google/, "גוגל"], [/instagram|^ig$/, "אינסטגרם"], [/facebook|^fb$/, "פייסבוק"],
+  [/tiktok|^tt$/, "טיקטוק"], [/youtube|^yt$/, "יוטיוב"], [/linkedin|^lnkd/, "לינקדאין"],
+  [/whatsapp|^wa$/, "וואטסאפ"],
+];
+
+function sourceName(source) {
+  if (source === DEFAULT_SOURCE) return "ישיר";
+  const token = source.replace(/^[cr]:/, "");
+  const known = SOURCE_NAMES.find(([pattern]) => pattern.test(token));
+  return known ? known[1] : token;
+}
+
+function pageAddress(page) {
+  const onSite = page.startsWith(SITE_PAGES);
+  const path = onSite ? page.slice(SITE_PAGES.length - 1) : page;
+  return new URL(onSite ? ADDRESSES.site : ADDRESSES.ads).host + path.replace(/\/$/, "");
+}
+
+// Every row of the window, or null when the store cannot say.
+async function visitRows(sinceParam) {
+  const query = `${SUPABASE_URL}/rest/v1/${TABLE}?kind=eq.scroll&ts=gte.${sinceParam}` +
+    `&select=session_id,page,source&order=ts.asc,session_id.asc,page.asc&limit=${ROWS_AT_ONCE}`;
+  const rows = [];
+  for (;;) {
+    const r = await fetch(`${query}&offset=${rows.length}`, { headers: headers() });
+    if (!r.ok) {
+      console.error(`[heatmap] visits query failed: ${r.status}`);
+      return null;
+    }
+    const found = await r.json();
+    if (!found.length) return rows;
+    rows.push(...found);
+  }
+}
+
+function busiestFirst(a, b) {
+  return b.visits - a.visits || (a.address || a.name).localeCompare(b.address || b.name);
+}
+
+function namedSources(rows) {
+  const visits = {};
+  for (const [source, sessions] of Object.entries(countSourceSessions(rows))) {
+    visits[sourceName(source)] = (visits[sourceName(source)] || 0) + sessions;
+  }
+  return Object.entries(visits).map(([name, n]) => ({ name, visits: n })).sort(busiestFirst);
+}
+
+async function handleVisits(res, { windowDays, sinceParam }) {
+  const rows = await visitRows(sinceParam);
+  if (!rows) return res.status(502).json({ error: "storage query failed" });
+  const byPage = new Map();
+  for (const row of rows) {
+    const page = cleanPage(row.page) || DEFAULT_PAGE;
+    if (!byPage.has(page)) byPage.set(page, []);
+    byPage.get(page).push(row);
+  }
+  const pages = [...byPage].map(([page, seen]) => ({
+    address: pageAddress(page), visits: countSessions(seen), sources: namedSources(seen),
+  }));
+  res.setHeader("Cache-Control", "no-store");
+  return res.status(200).json({ days: windowDays, pages: pages.sort(busiestFirst) });
 }
 
 export default async function handler(req, res) {
