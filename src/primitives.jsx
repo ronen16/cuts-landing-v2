@@ -366,7 +366,7 @@ function useForm() {
       // API. Without a shared id Meta counts the lead twice.
       const clientId = newClientId();
       const goThankYou = () => {
-        const query = "?name=" + encodeURIComponent(name) + "&cid=" + encodeURIComponent(clientId);
+        const query = "?cid=" + encodeURIComponent(clientId);
         try {
           window.location.assign("thank-you.html" + query);
         } catch (_) {

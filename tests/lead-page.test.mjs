@@ -79,3 +79,9 @@ test('the ads page names itself and its address', async () => {
   assert.match(page, /page_name: +"דף הנחיתה"/);
   assert.match(page, /page_url: +window\.location\.origin \+ window\.location\.pathname/);
 });
+
+test("the thank-you page's address carries the lead's id and nothing of who it is", async () => {
+  const form = await readFile(new URL('../src/primitives.jsx', import.meta.url), 'utf8');
+  const [, query] = form.match(/const goThankYou = \(\) => \{\s*const query = (.*);/);
+  assert.equal(query, '"?cid=" + encodeURIComponent(clientId)');
+});
