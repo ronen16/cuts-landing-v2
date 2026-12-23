@@ -258,22 +258,58 @@ function sliceOf(req) {
   return { v, d, p, s, c, windowDays, since, sinceParam, deviceClause, baseAll, base: baseAll + filter };
 }
 
+// The store gives this many rows at a time, whatever limit it is asked for.
+const ROWS_AT_ONCE = 1000;
+const READS_AT_ONCE = 8;
+// Rows this order cannot tell apart are the same to every count here, so reading on from an offset
+// neither counts a row twice nor skips one.
+const STEADY_ORDER = ["ts", "session_id", "kind", "page", "section_id", "rel_x", "rel_y",
+  "scroll_pct", "reached_section"].map((column) => `${column}.asc`).join(",");
+// The store refuses a read now and then (401, about nine a day since 20/9) and takes the next.
+const READ_TRIES = 3;
+const READ_PAUSE_MS = 200;
+
+async function askStore(url, extra) {
+  let refusal;
+  for (let tries = 1; tries <= READ_TRIES; tries++) {
+    try {
+      const r = await fetch(url, { headers: headers(extra) });
+      if (r.ok) return r;
+      refusal = r.status;
+    } catch (err) {
+      refusal = (err && err.message) || err;
+    }
+    if (tries < READ_TRIES) {
+      await new Promise((resolve) => setTimeout(resolve, READ_PAUSE_MS * tries));
+    }
+  }
+  console.error(`[heatmap] query failed: ${refusal}`);
+  return null;
+}
+
+// Every row of a query, `most` of them at the most, or null when the store cannot say.
+async function allRows(query, most = Infinity) {
+  const read = (from, extra) => askStore(
+    `${query}&order=${STEADY_ORDER}&limit=${Math.min(ROWS_AT_ONCE, most - from)}&offset=${from}`,
+    extra
+  );
+  const first = await read(0, { Prefer: "count=exact" });
+  if (!first) return null;
+  const rows = await first.json();
+  const held = Number((first.headers.get("content-range") || "").split("/")[1]) || rows.length;
+  const starts = [];
+  for (let from = ROWS_AT_ONCE; from < Math.min(held, most); from += ROWS_AT_ONCE) starts.push(from);
+  while (starts.length) {
+    const answers = await Promise.all(starts.splice(0, READS_AT_ONCE).map((from) => read(from)));
+    if (answers.includes(null)) return null;
+    for (const answer of answers) rows.push(...(await answer.json()));
+  }
+  return rows;
+}
+
 // A panel whose query fails degrades to zeros — one missing block must never
 // take the whole dashboard down with it.
-async function fetchRows(url) {
-  try {
-    const r = await fetch(url, { headers: headers() });
-    if (!r.ok) {
-      console.error(`[heatmap] query failed: ${r.status}`);
-      return [];
-    }
-    const rows = await r.json();
-    return Array.isArray(rows) ? rows : [];
-  } catch (err) {
-    console.error("[heatmap] query error:", (err && err.message) || err);
-    return [];
-  }
-}
+const fetchRows = async (query, most) => (await allRows(query, most)) || [];
 
 // Point events → GRID×GRID cell counts per section.
 function bucketPoints(rows) {
@@ -492,9 +528,9 @@ async function handleAgg(res, slice) {
   // at 200 events/session), so fetch raw rows and bucket in the function.
   // Same for DISTINCT — the page list is deduped here.
   const [
-    clicksRes,
-    scrollsRes,
-    pagesRes,
+    clicks,
+    scrolls,
+    pageRows,
     rageRows,
     moveRows,
     formViewRows,
@@ -504,42 +540,38 @@ async function handleAgg(res, slice) {
     breakdownClicks,
     breakdownLeads,
   ] = await Promise.all([
-    fetch(`${base}&kind=eq.click&select=section_id,rel_x,rel_y&limit=50000`, { headers: headers() }),
-    fetch(
-      `${base}&kind=eq.scroll&select=session_id,scroll_pct,reached_section,device,source&limit=20000`,
-      { headers: headers() }
+    allRows(`${base}&kind=eq.click&select=section_id,rel_x,rel_y`, 50000),
+    allRows(
+      `${base}&kind=eq.scroll&select=session_id,scroll_pct,reached_section,device,source`, 20000
     ),
-    fetch(
+    // Every page a visitor opened has a scroll row, so the pages are read from those alone.
+    fetchRows(
       `${SUPABASE_URL}/rest/v1/${TABLE}?ts=gte.${sinceParam}${deviceClause}` +
-        `&select=page&limit=2000`,
-      { headers: headers() }
+        `&kind=eq.scroll&select=page`,
+      20000
     ),
-    fetchRows(`${base}&kind=eq.rage&select=section_id,rel_x,rel_y&limit=20000`),
-    fetchRows(`${base}&kind=eq.move&select=section_id,rel_x,rel_y&limit=50000`),
-    fetchRows(`${base}&kind=eq.form_view&select=session_id&limit=20000`),
-    fetchRows(`${base}&kind=eq.lead&select=session_id&limit=20000`),
-    fetchRows(`${base}&kind=eq.form_field&select=session_id,section_id,reached_section&limit=20000`),
+    fetchRows(`${base}&kind=eq.rage&select=section_id,rel_x,rel_y`, 20000),
+    fetchRows(`${base}&kind=eq.move&select=section_id,rel_x,rel_y`, 50000),
+    fetchRows(`${base}&kind=eq.form_view&select=session_id`, 20000),
+    fetchRows(`${base}&kind=eq.lead&select=session_id`, 20000),
+    fetchRows(`${base}&kind=eq.form_field&select=session_id,section_id,reached_section`, 20000),
     // Deliberately on baseAll: the breakdowns are the whole picture of the
     // slice, which is what tells Ronen whether a filter is worth applying.
     // One row set feeds both — a campaign missing from the list because the
     // current filter hides it would be a campaign he can never get back to.
-    fetchRows(`${baseAll}&kind=eq.scroll&select=session_id,source,campaign,device&limit=20000`),
-    fetchRows(`${baseAll}&kind=eq.click&select=session_id,source,campaign&limit=50000`),
-    fetchRows(`${baseAll}&kind=eq.lead&select=session_id,source,campaign&limit=20000`),
+    fetchRows(`${baseAll}&kind=eq.scroll&select=session_id,source,campaign,device`, 20000),
+    fetchRows(`${baseAll}&kind=eq.click&select=session_id,source,campaign`, 50000),
+    fetchRows(`${baseAll}&kind=eq.lead&select=session_id,source,campaign`, 20000),
   ]);
-  if (!clicksRes.ok || !scrollsRes.ok) {
+  if (!clicks || !scrolls) {
     return res.status(502).json({ error: "storage query failed" });
   }
-  const clicks = await clicksRes.json();
-  const scrolls = await scrollsRes.json();
 
   // The page picker must never be the reason the view fails — "/" always exists.
   const pageSet = new Set([DEFAULT_PAGE, p]);
-  if (pagesRes.ok) {
-    for (const row of await pagesRes.json()) {
-      const clean = cleanPage(row && row.page);
-      if (clean && !clean.startsWith(SITE_PAGES)) pageSet.add(clean);
-    }
+  for (const row of pageRows) {
+    const clean = cleanPage(row && row.page);
+    if (clean && !clean.startsWith(SITE_PAGES)) pageSet.add(clean);
   }
   const pages = [...pageSet].sort((a, b) =>
     a === DEFAULT_PAGE ? -1 : b === DEFAULT_PAGE ? 1 : a.localeCompare(b)
@@ -639,7 +671,7 @@ function utcDays(fromIso, toMs) {
 }
 
 async function handleTrends(res, slice) {
-  const rows = await fetchRows(`${slice.base}&select=ts,kind,session_id&limit=50000`);
+  const rows = await fetchRows(`${slice.base}&select=ts,kind,session_id`, 50000);
 
   const byDate = new Map();
   for (const row of rows) {
@@ -682,8 +714,6 @@ async function handleTrends(res, slice) {
 // here too: one such row for each page it opens (its /api/visit), named under SITE_PAGES. They
 // have no map, so the map's page picker leaves them out.
 const SITE_PAGES = "/www/";
-// The store gives this many rows at a time, whatever limit it is asked for.
-const ROWS_AT_ONCE = 1000;
 
 const SOURCE_NAMES = [
   [/google/, "גוגל"], [/instagram|^ig$/, "אינסטגרם"], [/facebook|^fb$/, "פייסבוק"],
@@ -704,23 +734,6 @@ function pageAddress(page) {
   return new URL(onSite ? ADDRESSES.site : ADDRESSES.ads).host + path.replace(/\/$/, "");
 }
 
-// Every row of the window, or null when the store cannot say.
-async function visitRows(sinceParam) {
-  const query = `${SUPABASE_URL}/rest/v1/${TABLE}?kind=eq.scroll&ts=gte.${sinceParam}` +
-    `&select=session_id,page,source&order=ts.asc,session_id.asc,page.asc&limit=${ROWS_AT_ONCE}`;
-  const rows = [];
-  for (;;) {
-    const r = await fetch(`${query}&offset=${rows.length}`, { headers: headers() });
-    if (!r.ok) {
-      console.error(`[heatmap] visits query failed: ${r.status}`);
-      return null;
-    }
-    const found = await r.json();
-    if (!found.length) return rows;
-    rows.push(...found);
-  }
-}
-
 function busiestFirst(a, b) {
   return b.visits - a.visits || (a.address || a.name).localeCompare(b.address || b.name);
 }
@@ -734,7 +747,10 @@ function namedSources(rows) {
 }
 
 async function handleVisits(res, { windowDays, sinceParam }) {
-  const rows = await visitRows(sinceParam);
+  const rows = await allRows(
+    `${SUPABASE_URL}/rest/v1/${TABLE}?kind=eq.scroll&ts=gte.${sinceParam}` +
+      `&select=session_id,page,source`
+  );
   if (!rows) return res.status(502).json({ error: "storage query failed" });
   const byPage = new Map();
   for (const row of rows) {
