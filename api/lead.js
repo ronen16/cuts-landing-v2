@@ -194,10 +194,14 @@ function supabaseHeaders(extra) {
 }
 
 // A failure in the log is its code: the words of one can quote the whole row, name and phone.
-const failureCode = (e) => e?.cause?.code || e?.name;
+export const failureCode = (e) => e?.cause?.code || e?.name;
 
 // One request on the leads table: its rows, or null when the store cannot answer.
-async function leadRows(query, init = {}) {
+export async function leadRows(query, init = {}) {
+  if (!supabaseConfigured()) {
+    console.error("[lead] store is not configured");
+    return null;
+  }
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/${LEADS_TABLE}?${query}`, {
       ...init,
