@@ -94,7 +94,7 @@ export default async function handler(req, res) {
   }
 
   if (await phoneRecentlyLanded(row.phone_normalized, clientId)) {
-    console.log(`[interview-lead] skipping duplicate for ${row.phone_normalized}`);
+    console.log(`[interview-lead] skipping duplicate ${clientId}`);
     await patchLead(clientId, { status: "dup_phone" });
     return res.status(200).json({ ok: true, deduped: true, reason: "recent-phone" });
   }

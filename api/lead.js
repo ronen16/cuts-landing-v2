@@ -397,7 +397,7 @@ export default async function handler(req, res) {
   // this is a duplicate submission, not a new lead. Skip the CRM + Make so the
   // customer isn't added repeatedly and messaged repeatedly.
   if (await phoneRecentlyLanded(phoneNorm, clientId)) {
-    console.log(`[lead] skipping duplicate for ${phoneNorm} (recent CRM lead exists)`);
+    console.log(`[lead] skipping duplicate ${clientId} (recent CRM lead exists)`);
     await patchLead(clientId, { status: "dup_phone" });
     return res.status(200).json({ ok: true, deduped: true, reason: "recent-phone" });
   }
@@ -435,7 +435,7 @@ async function createThroughPortal(req, res, lead) {
       return res.status(502).json({ error: "portal-failed", detail: made.error, saved: !!stored });
     }
     const itemId = made.itemId ? String(made.itemId) : null;
-    console.log(`[lead] portal ${made.pending ? "pending" : "created"} item ${itemId || "?"} for "${fullName}" (${phoneNorm})`);
+    console.log(`[lead] portal ${made.pending ? "pending" : "created"} item ${itemId || "?"} for ${clientId}`);
     await patchLead(clientId, {
       ...(itemId ? { monday_item_id: itemId } : {}),
       status: made.pending ? "portal_pending" : "monday_ok",
