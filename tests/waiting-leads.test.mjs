@@ -10,6 +10,7 @@ const { default: handler, config } = await import('../api/waiting-leads.js');
 
 const MINUTE = 60000;
 const DAY = 24 * 60 * MINUTE;
+const LOOK_BACK = 30 * DAY;
 const CARD = 9300000101;
 const NAME = 'דנה בדיקה';
 const realFetch = globalThis.fetch;
@@ -68,14 +69,14 @@ test('with nobody waiting the portal is not asked', async () => {
   store.put(lead('cid-in', { monday_item_id: '9300000100', status: 'monday_ok' }));
   store.put(lead('cid-twice', { status: 'dup_phone' }));
   store.put(lead('cid-now', { status: 'received', created_at: ago(4 * MINUTE) }));
-  store.put(lead('cid-old', { created_at: ago(7 * DAY + MINUTE) }));
+  store.put(lead('cid-old', { created_at: ago(LOOK_BACK + MINUTE) }));
   const res = await knock();
   assert.deepEqual([res.statusCode, res.body], [200, { ok: true, waiting: 0 }]);
   assert.equal(asked.length, 0);
 });
 
 test('the waiting go out in one request, oldest first, and are marked as landed', async () => {
-  const [soon, long] = [ago(6 * MINUTE), ago(7 * DAY - MINUTE)];
+  const [soon, long] = [ago(6 * MINUTE), ago(LOOK_BACK - MINUTE)];
   store.put(lead('cid-ads', { created_at: soon }));
   store.put(lead('cid-interview', {
     platform: 'ig', ab_variant: 'interview', status: 'make_ok', created_at: long,

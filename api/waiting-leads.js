@@ -15,7 +15,7 @@ const PORTAL_LIMIT_MS = 40000;
 
 // A younger lead may still be on its way in.
 const SETTLED_MS = 5 * 60 * 1000;
-const LOOK_BACK_MS = 7 * 24 * 60 * 60 * 1000;
+const LOOK_BACK_MS = 30 * 24 * 60 * 60 * 1000;
 const ROWS_MAX = 100;
 // What the portal enters a lead from, under the names it reads.
 const COLUMNS = "client_id,full_name,phone_normalized,platform,source,ad_name,adset_name," +
