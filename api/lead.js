@@ -187,6 +187,9 @@ function supabaseHeaders(extra) {
   };
 }
 
+// A failure in the log is its code: the words of one can quote the whole row, name and phone.
+const failureCode = (e) => e?.cause?.code || e?.name;
+
 // One request on the leads table: its rows, or null when the store cannot answer.
 async function leadRows(query, init = {}) {
   try {
@@ -195,13 +198,14 @@ async function leadRows(query, init = {}) {
       headers: supabaseHeaders(init.headers),
     });
     if (!r.ok) {
-      console.error(`[lead] store refused: ${r.status} ${(await r.text()).slice(0, 200)}`);
+      const refusal = await r.json().catch(() => null);
+      console.error(`[lead] store refused: ${r.status} ${refusal?.code ?? ""}`);
       return null;
     }
     const rows = await r.json();
     return Array.isArray(rows) ? rows : [rows];
   } catch (e) {
-    console.error("[lead] store exception:", (e && e.message) || e);
+    console.error("[lead] store exception:", failureCode(e));
     return null;
   }
 }

@@ -80,3 +80,28 @@ test('an interview lead sent again is logged by its own id', async () => {
   assert.equal(res.body.reason, 'recent-phone');
   assert.match(assertNobodyNamed(), /lead\.again/);
 });
+
+test('a store that refuses a lead is logged by its code: its words quote the whole row', async () => {
+  store.answer = async () => Response.json({
+    code: '23514',
+    details: `Failing row contains (cid-1, ${NAME}, ${PHONE}, 972500000001).`,
+    hint: null,
+    message: 'new row for relation "landing_leads" violates check constraint "landing_leads_status"',
+  }, { status: 400 });
+  assert.equal((await sendLead('cid-1')).item_id, String(CARD), 'the lead still goes on to the CRM');
+  assert.match(assertNobodyNamed(), /store refused: 400 23514/);
+});
+
+test("a store whose answer is broken, or never came, is logged by the reason's name alone", async () => {
+  const { answer } = store;
+  const savingMeets = (what) => {
+    store.answer = async (address, init = {}) => (init.method === 'POST' ? what() : answer(address, init));
+  };
+  savingMeets(() => new Response(`[{"full_name":${NAME},"phone":"${PHONE}"}]`, { status: 201 }));
+  assert.equal((await sendLead('cid-1')).item_id, String(CARD));
+  assert.match(assertNobodyNamed(), /store exception: SyntaxError/);
+
+  savingMeets(() => { throw new TypeError('fetch failed', { cause: { code: 'ECONNREFUSED' } }); });
+  assert.equal((await sendLead('cid-2')).item_id, String(CARD));
+  assert.match(assertNobodyNamed(), /store exception: ECONNREFUSED/);
+});
