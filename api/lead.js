@@ -5,7 +5,13 @@
 
 import { createHash, timingSafeEqual } from "node:crypto";
 import { ADDRESSES } from "../lib/addresses.js";
-import { buildPortalCreate, createPortalLead, leadPlace, portalEnabled } from "../lib/portal-lead.js";
+import {
+  buildPortalCreate,
+  createPortalLead,
+  leadPlace,
+  portalEnabled,
+  portalToken,
+} from "../lib/portal-lead.js";
 
 // ── Meta Conversions API ───────────────────────────────────────────────────────
 // The browser pixel misses whatever an ad blocker or ITP eats, and it can only offer
@@ -432,7 +438,7 @@ async function createThroughPortal(req, res, lead) {
       // for word, or its key is refused as one used for something else.
       now: inJerusalem(stored?.created_at ? new Date(stored.created_at) : new Date()),
     });
-    const made = await createPortalLead(payload, clientId, { token: process.env.CRM_API_TOKEN.trim() });
+    const made = await createPortalLead(payload, clientId, { token: portalToken() });
     if (!made.ok) {
       console.error(`[lead] portal refused: ${made.status} ${made.error}`);
       await patchLead(clientId, { status: "portal_failed" });

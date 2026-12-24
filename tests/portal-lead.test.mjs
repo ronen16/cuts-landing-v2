@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildPortalCreate, createPortalLead, idempotencyKey, localPhone, portalEnabled,
+  buildPortalCreate, createPortalLead, idempotencyKey, localPhone, portalEnabled, portalToken,
 } from '../lib/portal-lead.js';
 
 const NOW = { date: '2026-12-02', time: '06:41:09' };
@@ -13,6 +13,11 @@ test('the portal path turns on only with a token', () => {
   assert.equal(portalEnabled({}), false);
   assert.equal(portalEnabled({ CRM_API_TOKEN: '  ' }), false);
   assert.equal(portalEnabled({ CRM_API_TOKEN: 'cuts_crm_x' }), true);
+});
+
+test('the token goes out without the spaces and line ends a paste leaves around it', () => {
+  assert.equal(portalToken({ CRM_API_TOKEN: ' cuts_crm_x\n' }), 'cuts_crm_x');
+  assert.equal(portalToken({}), '');
 });
 
 test('phones go to the API in the local form', () => {
