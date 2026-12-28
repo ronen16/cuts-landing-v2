@@ -77,12 +77,19 @@ export function preheroMarkup(html) {
 <script>(function(){var p=document.getElementById("prehero");if(!p)return;
 // /a /b /d are other variants of this same file; their hero is not this one.
 if(!/^\\/(c)?$/.test(location.pathname)){p.remove();return}
+// An ad for one profession: the same headline React is about to draw, at the size React draws it.
+var a=window.__cutsAudienceHeadline,h=a&&p.querySelector("h1");
+if(h){var s=h.children,g=s[1].firstElementChild;s[0].textContent=a.greeting;g.textContent=a.accent;
+s[0].style.transform=s[1].style.transform="none"}
 function honour(sel,act,tries){var el=document.querySelector(sel);
 if(el){act(el);return}if(tries>0)setTimeout(function(){honour(sel,act,tries-1)},120)}
-var o=new MutationObserver(function(){var r=document.getElementById("root");
+function swap(){var r=document.getElementById("root");
 if(!r||!r.children.length)return;p.remove();o.disconnect();
 if(window.__cutsWantsCTA)honour("#cta",function(e){e.scrollIntoView({behavior:"smooth"})},25);
-});
+}
+var o=new MutationObserver(swap);
+// React's scripts are deferred, so it may have drawn the page before this event. Look once, not only
+// at later changes: a stand-in left on top swallows every tap on the main button.
 document.addEventListener("DOMContentLoaded",function(){var r=document.getElementById("root");
-if(r)o.observe(r,{childList:true})})})();</script>`;
+if(r){o.observe(r,{childList:true});swap()}})})();</script>`;
 }

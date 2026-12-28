@@ -126,6 +126,10 @@ function Hero({ onCTAClick }) {
 
   const heroVariant = (typeof window !== "undefined" && window.__cutsGetVariant)
     ? window.__cutsGetVariant() : "a";
+  const forAudience = typeof window !== "undefined" && window.__cutsAudienceHeadline;
+  const headline = forAudience
+    ? { lines: [forAudience.greeting, { text: "", accent: forAudience.accent }] }
+    : HERO_HEADLINES[heroVariant];
 
   return (
     <section style={{
@@ -151,11 +155,11 @@ function Hero({ onCTAClick }) {
               textWrap: "balance",
               position: "relative", zIndex: 2
             }}>
-              {HERO_HEADLINES[heroVariant] ? (
+              {headline ? (
               <React.Fragment>
-                {HERO_HEADLINES[heroVariant].lines.map((line, i) => {
+                {headline.lines.map((line, i) => {
                   const isObj = line && typeof line === "object";
-                  const last = i === HERO_HEADLINES[heroVariant].lines.length - 1;
+                  const last = i === headline.lines.length - 1;
                   return (
                     <span key={i} style={{ display: "block", marginBottom: last ? 0 : 10 }}>
                       {isObj ? line.text : line}

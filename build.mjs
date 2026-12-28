@@ -175,6 +175,8 @@ async function run() {
     .replace(/<script src="src\/interactions\.js"><\/script>\s*/g, "")
     .replace(/(<script[^>]+src=")src\/heatmap\.js("[^>]*><\/script>)/g,
       `$1src/heatmap.js?v=${V}$2`);
+  const audience = await fs.readFile("src/audience.js", "utf8");
+  html = html.replace('<script src="src/audience.js"></script>', () => `<script>${audience}</script>`);
   const LATE = ["accessibility", "legal", "interactions"];
   const loader =
     `<script>addEventListener("load",function(){var n=${LATE.length};` +
