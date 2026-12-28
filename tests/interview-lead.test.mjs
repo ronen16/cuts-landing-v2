@@ -92,6 +92,25 @@ test('an organic visit is דף נחיתה', () => {
   assert.equal(row.ad_name, null);
 });
 
+// The same key and shape as a lead of the site and of the ads page, so one search finds them all.
+test('what the offers box said is stored as on the other pages', () => {
+  const said = { consent_text: 'אני רוצה לקבל', consent_at: '2026-12-28T15:00:00.000Z' };
+  for (const [ticked, offers] of [['true', true], ['false', false]]) {
+    const { raw } = interviewRow({ ...LEAD, ...said, consent_offers: ticked }, 'lead.abc');
+    assert.deepEqual(raw, {
+      ...LEAD, consent: { offers, text: said.consent_text, at: said.consent_at },
+    });
+  }
+});
+
+test('a lead that says nothing whole of the box is stored as sent, with no answer made up', () => {
+  assert.deepEqual(interviewRow(LEAD, 'lead.abc').raw, LEAD);
+  const half = { ...LEAD, consent_offers: 'true' };
+  assert.deepEqual(interviewRow(half, 'lead.abc').raw, half);
+  const odd = { ...LEAD, consent_offers: 'on', consent_text: 'א', consent_at: 'ב' };
+  assert.deepEqual(interviewRow(odd, 'lead.abc').raw, odd);
+});
+
 test('the same phone again within the window is not sent to Make twice', async () => {
   answers.dedup = respond({ body: [{ client_id: 'lead.older' }] });
   const res = await post({ ...LEAD, event_id: 'lead.newer' });

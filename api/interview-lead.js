@@ -28,6 +28,14 @@ function formFields(req) {
   return Object.fromEntries(Object.entries(source).map(([key, value]) => [key, text(value)]));
 }
 
+// The offers box beside the page's form comes as three text fields. It is stored the way the site
+// and the ads page store theirs, raw.consent, so one key answers for every lead.
+function withConsent(fields) {
+  const { consent_offers: offers, consent_text: words, consent_at: at, ...lead } = fields;
+  if (!["true", "false"].includes(offers) || !words || !at) return fields;
+  return { ...lead, consent: { offers: offers === "true", text: words, at } };
+}
+
 export function interviewRow(fields, clientId) {
   const attribution = Object.fromEntries(ATTRIBUTION_KEYS.map((key) => [key, fields[key] || ""]));
   return {
@@ -43,7 +51,7 @@ export function interviewRow(fields, clientId) {
     campaign_name: fields.utm_campaign || null,
     ab_variant: "interview",
     attribution: { ...attribution, page: fields.page || "", section: fields.source_section || "" },
-    raw: fields,
+    raw: withConsent(fields),
     status: "received",
   };
 }
