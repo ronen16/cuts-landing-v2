@@ -14,7 +14,7 @@ const JSX = [
 ];
 
 const STANDALONE_HTML = [
-  "terms.html", "privacy.html", "accessibility.html", "thank-you.html",
+  "404.html", "terms.html", "privacy.html", "accessibility.html", "thank-you.html",
   "heatmap-viewer.html",
 ];
 
@@ -128,6 +128,10 @@ async function run() {
         );
       } catch (_) { /* otf is the fallback; woff2 is the one that matters */ }
     }
+  }
+  for (const w of ["Regular", "Bold"]) {
+    const font = `assets/fonts/Reisinger-Michal-${w}.woff2`;
+    await copy(font, path.join(DIST, font));
   }
   // logos folder (svg client logos for the marquee)
   try {
