@@ -930,6 +930,8 @@ function isLeafTextElement(el) {
   // in legal.jsx. Never let them be captured as editable or overridden — a stale
   // override would otherwise shadow the canonical text on every publish.
   if (el.closest(".legal-backdrop, .legal-modal")) return false;
+  // The words beside the offers box are stored with every lead as they stand in the code.
+  if (el.closest("[data-fixed-text]")) return false;
   if (el.getAttribute("aria-hidden") === "true") return false;
   if (el.getAttribute("contenteditable") === "false") return false;
   // Must have at least one DIRECT text-node child with non-whitespace content.

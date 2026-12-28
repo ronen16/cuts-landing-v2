@@ -337,6 +337,34 @@ input::placeholder, textarea::placeholder { color: var(--gray); opacity: 1; }
 .field.error input, .field.error select, .field.error textarea { border-color: #E63946; }
 .field .err { font-family: var(--font-mono); font-size: 11px; color: #E63946; }
 
+/* The offers box beside each form and the privacy notice under its button: the studio site's own */
+.offers {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center;
+  flex: 1 1 100%; min-height: 44px;
+  color: #FFFFFF; font-size: 15px; line-height: 1.45; text-align: start;
+  cursor: pointer;
+}
+.offers input {
+  appearance: none; -webkit-appearance: none;
+  display: grid; place-items: center;
+  width: 26px; height: 26px; margin: 0; padding: 0;
+  border: 1.5px solid var(--gray); border-radius: 7px; background: #1B1B1B;
+  cursor: pointer;
+}
+.offers input::before {
+  content: ''; width: 13px; height: 7px;
+  border-left: 2.5px solid #141210; border-bottom: 2.5px solid #141210;
+  transform: translateY(-2px) rotate(-45deg); opacity: 0;
+}
+.offers input:checked { border-color: var(--accent); background: var(--accent); }
+.offers input:checked::before { opacity: 1; }
+.offers input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.privacy-notice {
+  display: block; flex: 1 1 100%;
+  color: #FFFFFF; font-size: 13px; line-height: 1.5; text-align: start;
+}
+.privacy-notice a { text-decoration: underline; text-underline-offset: 0.2em; }
+
 /* Page transitions on variation change */
 .fade-in { animation: fadeIn .4s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: none;} }

@@ -308,6 +308,12 @@ const PRIMITIVES_CLIENT_LOGOS = [
 "Startup Nation", "פיננסים", "אדריכלות", "מנכ״ל Tech", "רואי חשבון"];
 
 
+// The approval beside every form (Communications Law, section 30A: an ad in a message needs a
+// written yes before it). The box starts empty and a lead is sent with or without it.
+// A lead carries the words its visitor saw, so new words never change what was approved before.
+const OFFERS_CONSENT =
+  "אני רוצה לקבל מ-CUTS עדכונים, הצעות ופרסומות בוואטסאפ, ב-SMS ובמייל. אפשר להפסיק בכל רגע.";
+
 // Simple form
 function validateForm(values) {
   const errors = {};
@@ -327,6 +333,7 @@ function useForm() {
   const [submitted, setSubmitted] = React.useState(false);
   const [touched, setTouched] = React.useState({});
   const [consent, setConsentState] = React.useState(false);
+  const [offers, setOffers] = React.useState(false);
   // Synchronous re-entry guard. The submit button is type="submit" AND carries
   // tapHandlers(submit), so a single tap can fire submit several times in the
   // same tick — and nothing here throttled it, so each fire created its own
@@ -397,6 +404,8 @@ function useForm() {
           client_id:    clientId,
           // Full attribution snapshot for traceability / future analytics.
           attribution:  attr || null,
+          // The site sends the same shape, so one key answers for both: raw.consent on the lead's row.
+          consent:      { offers, text: OFFERS_CONSENT, at: new Date().toISOString() },
         };
       } catch (_) {}
 
@@ -426,7 +435,9 @@ function useForm() {
       })();
     }
   };
-  return { values, setField, errors, touched, blur, submit, submitted, consent, setConsent };
+  return {
+    values, setField, errors, touched, blur, submit, submitted, consent, setConsent, offers, setOffers,
+  };
 }
 
 function scrollToId(id) {

@@ -2875,6 +2875,32 @@ function ConsentCheckbox({ form }) {
   );
 }
 
+// ---------- Offers box (never required) and the privacy notice under each form's button ----------
+// Both are the studio site's own words. A label and a small on purpose: published text edits find
+// their elements by index among the same tag, and no form has either beside its fields.
+
+function OffersCheckbox({ form }) {
+  return (
+    <label className="offers" data-fixed-text>
+      <input
+        name="offers"
+        type="checkbox"
+        checked={form.offers}
+        onChange={(e) => form.setOffers(e.target.checked)} />
+      <span>{OFFERS_CONSENT}</span>
+    </label>
+  );
+}
+
+function PrivacyNotice() {
+  return (
+    <small className="privacy-notice" data-fixed-text>
+      הפרטים נשמרים ב-CUTS כדי לחזור אליכם. אין חובה חוקית למסור אותם, אבל בלעדיהם לא נוכל לחזור.
+      אפשר לבקש לעיין בהם, לתקן או למחוק. בשליחה אתם מסכימים ל<a href="privacy.html" data-legal-open="privacy">מדיניות הפרטיות</a>, ושם כתוב גם מי מקבל אותם.
+    </small>
+  );
+}
+
 // ---------- STUDIO BOOKING — centered lead capture (between Results + GuestStrip) ----------
 
 function StudioBookingLead({ form }) {
@@ -3110,6 +3136,7 @@ function StudioBookingLead({ form }) {
                   <span style={{ color: "#ff8a8a", fontSize: 12, marginTop: 6, display: "block" }}>{errors.consent}</span>
                   }
                 </div>
+                <OffersCheckbox form={form} />
 
                 {/* Submit */}
                 <button
@@ -3133,6 +3160,7 @@ function StudioBookingLead({ form }) {
                 }}>
                 {submitted ? "שולח…" : "קביעת שיחת אבחון ←"}
                 </button>
+                <PrivacyNotice />
 
                 {/* footer note */}
                 <p className="mono" style={{
@@ -3169,7 +3197,7 @@ function StudioBookingLead({ form }) {
           /* empty decorative header row + its divider — pure dead space */
           .studio-form > div:first-of-type { display: none !important; }
           .studio-form label { margin-bottom: 4px !important; }
-          .studio-form input { padding: 11px 14px !important; }
+          .studio-form input:not([type="checkbox"]) { padding: 11px 14px !important; }
           .studio-form button[type="submit"] { padding: 14px 20px !important; margin-top: 2px !important; }
         }
       `}</style>
@@ -3298,6 +3326,7 @@ function MiniLeadStripe({ form }) {
                 <span style={{ color: "#ff8a8a", fontSize: 12, marginTop: 6, display: "block" }}>{errors.consent}</span>
                 }
               </div>
+              <OffersCheckbox form={form} />
 
               <button
               type="submit"
@@ -3319,6 +3348,7 @@ function MiniLeadStripe({ form }) {
 
                 {submitted ? "שולח…" : "שליחה ←"}
               </button>
+              <PrivacyNotice />
             </form>
           </div>
         }
@@ -3447,6 +3477,7 @@ function InlineLeadForm({ form }) {
                 <span className="err" style={{ display: "block", marginTop: 6 }}>{errors.consent}</span>
                 }
               </div>
+              <OffersCheckbox form={form} />
               <button type="submit" className="btn btn-primary" disabled={submitted} {...tapHandlers(submit)} style={{
               marginTop: 6, justifyContent: "center", padding: "18px",
               fontSize: 16, borderRadius: 10,
@@ -3454,6 +3485,7 @@ function InlineLeadForm({ form }) {
             }}>
                 {submitted ? "שולח…" : "אני רוצה שיחות מכירה יותר קלות ←"}
               </button>
+              <PrivacyNotice />
               <p className="mono" style={{
               fontSize: 12, opacity: 0.5, margin: "2px 0 0",
               textAlign: "center", lineHeight: 1.6
@@ -3645,6 +3677,7 @@ function FinalCTA({ form, onCTAClick }) {
                   <span className="err" style={{ display: "block", marginTop: 6 }}>{errors.consent}</span>
                   }
                 </div>
+                <OffersCheckbox form={form} />
                 <button type="submit" className="btn btn-primary" disabled={submitted} {...tapHandlers(submit)} style={{
                 marginTop: 4, justifyContent: "center", padding: "20px",
                 fontSize: 17, borderRadius: 12, fontWeight: 800,
@@ -3652,6 +3685,7 @@ function FinalCTA({ form, onCTAClick }) {
               }}>
                   {submitted ? "שולח…" : "בוא נקבע שיחה ←"}
                 </button>
+                <PrivacyNotice />
               </div>
 
               {/* Footer trust bar */}
