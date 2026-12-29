@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
+import { textHash } from '../tools/edits.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const PROMISE = /תוך 24|מענה תוך|\b24h\b|נחזור אליכם היום/;
@@ -25,8 +26,6 @@ test('no page and no published text says how soon we answer', async () => {
 
 test('the hero painted before React says what the page then says', async () => {
   const line = 'נחזור אליכם בהקדם';
-  const hash = [...line].reduce((h, letter) => (h * 31 + letter.charCodeAt(0)) | 0, 0) >>> 0;
   assert.ok((await read('src/sections-bold.jsx')).includes(`<span>${line}</span>`));
-  assert.ok((await read('prerendered-hero.html'))
-    .includes(`p[1]&gt;span[4]#h:${hash.toString(16).padStart(8, '0')}">${line}</span>`));
+  assert.ok((await read('prerendered-hero.html')).includes(`p[1]&gt;span[2]#h:${textHash(line)}">${line}</span>`));
 });

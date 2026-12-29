@@ -734,8 +734,11 @@
 
     // Freeze the page under the heat — Hotjar renders on a static screenshot;
     // a live page with marquees and pulsing glows would smear the reading.
+    // Its first screen is as tall as the window, and here the window is about to become the whole
+    // page, so it gets the height of a real one.
     var freeze = doc.createElement("style");
-    freeze.textContent = "*,*::before,*::after{animation-play-state:paused !important;transition:none !important;} video{visibility:hidden;}";
+    freeze.textContent = "*,*::before,*::after{animation-play-state:paused !important;transition:none !important;} video{visibility:hidden;}" +
+      ":root{--fold:" + (width < 600 ? 700 : 800) + "px !important}";
     doc.head.appendChild(freeze);
 
     var fullH = doc.documentElement.scrollHeight;

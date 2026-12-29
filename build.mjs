@@ -3,14 +3,15 @@
 import { build } from "esbuild";
 import { promises as fs } from "fs";
 import path from "path";
+import { withoutOldEdits } from "./tools/edits.mjs";
 
 const ROOT = path.resolve(".");
 const DIST = path.join(ROOT, "dist");
 
 // JSX modules loaded by the app, in order (mirrors index.html).
 const JSX = [
-  "primitives", "sections-bold", "sections-editorial", "sections-cinematic",
-  "tweaks", "admin", "accessibility", "legal", "app",
+  "primitives", "lead-form", "clips", "guests", "offer", "sections-bold",
+  "admin", "accessibility", "legal", "app",
 ];
 
 const STANDALONE_HTML = [
@@ -21,6 +22,12 @@ const STANDALONE_HTML = [
 async function copy(src, dest) {
   await fs.mkdir(path.dirname(dest), { recursive: true });
   await fs.copyFile(src, dest);
+}
+
+async function copyFolder(folder) {
+  for (const name of await fs.readdir(folder)) {
+    await copy(path.join(folder, name), path.join(DIST, folder, name));
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -119,36 +126,15 @@ async function run() {
   await copy("assets/apple-touch-icon.png", path.join(DIST, "assets", "apple-touch-icon.png"));
   await copy("vendor/react.production.min.js", path.join(DIST, "vendor", "react.production.min.js"));
   await copy("vendor/react-dom.production.min.js", path.join(DIST, "vendor", "react-dom.production.min.js"));
-  for (const w of ["Light", "Regular", "Bold", "Black"]) {
-    for (const ext of ["woff2", "otf"]) {
-      try {
-        await copy(
-          `assets/fonts/FbTypograph2-${w}.${ext}`,
-          path.join(DIST, "assets", "fonts", `FbTypograph2-${w}.${ext}`)
-        );
-      } catch (_) { /* otf is the fallback; woff2 is the one that matters */ }
-    }
+  // The last three are the statistics viewer's.
+  for (const font of [
+    "Reisinger-Michal-Regular.woff2", "Reisinger-Michal-Bold.woff2",
+    "FbTypograph2-Regular.otf", "FbTypograph2-Bold.otf", "FbTypograph2-Black.otf",
+  ]) {
+    await copy(`assets/fonts/${font}`, path.join(DIST, "assets", "fonts", font));
   }
-  for (const w of ["Regular", "Bold"]) {
-    const font = `assets/fonts/Reisinger-Michal-${w}.woff2`;
-    await copy(font, path.join(DIST, font));
-  }
-  // logos folder (svg client logos for the marquee)
-  try {
-    const logos = await fs.readdir("assets/logos");
-    await fs.mkdir(path.join(DIST, "assets", "logos"), { recursive: true });
-    for (const l of logos) {
-      await copy(path.join("assets/logos", l), path.join(DIST, "assets", "logos", l));
-    }
-  } catch (_) {}
-  // guests folder (podcast guest stills for the marquee)
-  try {
-    const guests = await fs.readdir("assets/guests");
-    await fs.mkdir(path.join(DIST, "assets", "guests"), { recursive: true });
-    for (const g of guests) {
-      await copy(path.join("assets/guests", g), path.join(DIST, "assets", "guests", g));
-    }
-  } catch (_) {}
+  // The room on the first screen, the guests until others are published, and client logos.
+  for (const folder of ["assets/studio", "assets/guests", "assets/logos"]) await copyFolder(folder);
 
   // 4. Production index.html — React prod CDN, no Babel, compiled .js.
   // Cache-bust every local asset with a per-build version so browsers can
@@ -179,8 +165,11 @@ async function run() {
     .replace(/<script src="src\/interactions\.js"><\/script>\s*/g, "")
     .replace(/(<script[^>]+src=")src\/heatmap\.js("[^>]*><\/script>)/g,
       `$1src/heatmap.js?v=${V}$2`);
-  const audience = await fs.readFile("src/audience.js", "utf8");
-  html = html.replace('<script src="src/audience.js"></script>', () => `<script>${audience}</script>`);
+  // Read before anything is drawn: the words of the first screen.
+  for (const name of ["src/headline.js", "src/audience.js"]) {
+    const code = await fs.readFile(name, "utf8");
+    html = html.replace(`<script src="${name}"></script>`, () => `<script>${code}</script>`);
+  }
   const LATE = ["accessibility", "legal", "interactions"];
   const loader =
     `<script>addEventListener("load",function(){var n=${LATE.length};` +
@@ -198,10 +187,10 @@ async function run() {
   // their own, and a wrong seed would be worse than none.
   try {
     const raw = await fs.readFile("live-overrides-c.json", "utf8");
-    const parsed = JSON.parse(raw);
+    const published = JSON.stringify(withoutOldEdits(JSON.parse(raw)));
     html = html.replace(
       "</head>",
-      `<script>window.__CUTS_LIVE_OVERRIDES=${JSON.stringify(parsed)}</script>\n</head>`
+      () => `<script>window.__CUTS_LIVE_OVERRIDES=${published}</script>\n</head>`
     );
     console.log("  live overrides inlined for the first render");
   } catch {

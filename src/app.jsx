@@ -1,4 +1,4 @@
-// Main app: BOLD variation only + tweaks integration
+// The app: the page, and around it the editor and the windows that open over the page.
 
 // Floating size control shown when a headline (or any element) is clicked in
 // move mode. Scales the element's font-size live and persists via elementOffsets.
@@ -70,27 +70,8 @@ function SafeZoneGuides({ canvasRef }) {
 }
 
 function App() {
-  const [tweaks, setTweaks] = React.useState(window.TWEAK_DEFAULTS);
-  const [tweaksOpen, setTweaksOpen] = React.useState(false);
   const form = useForm();
   const admin = window.useAdminMode();
-
-  // Apply tweaks whenever they change
-  React.useEffect(() => {
-    applyTweaksToDOM(tweaks);
-  }, [tweaks]);
-
-  // Communicate tweaks availability to host
-  React.useEffect(() => {
-    const handler = (e) => {
-      if (!e.data || typeof e.data !== "object") return;
-      if (e.data.type === "__activate_edit_mode") setTweaksOpen(true);
-      if (e.data.type === "__deactivate_edit_mode") setTweaksOpen(false);
-    };
-    window.addEventListener("message", handler);
-    window.parent.postMessage({ type: "__edit_mode_available" }, "*");
-    return () => window.removeEventListener("message", handler);
-  }, []);
 
   // On boot, fetch live overrides from GitHub (raw.githubusercontent.com)
   // and merge with the user's local overrides so the deployed site reflects
@@ -295,9 +276,6 @@ function App() {
     window.__cutsEditingText = admin.editingText;
   }, [admin.editingText, admin.draggingSections, admin.movingElements]);
 
-  // Stable identity — otherwise BoldVariation's DEFAULT_SECTIONS useMemo
-  // re-creates every Comp each render, remounting all sections (which
-  // resets in-section state like the podcast carousel index).
   const onCTAClick = React.useCallback(() => scrollToId("#cta"), []);
 
   // The accessibility widget and the legal modal are attached to window by
@@ -312,7 +290,6 @@ function App() {
     return () => window.removeEventListener("cuts:late-ready", onReady);
   }, []);
 
-  const Variant = window.BoldVariation;
   const AdminPanel = window.AdminPanel;
   const AdminPasswordModal = window.AdminPasswordModal;
   const AdminVersionsModal = window.AdminVersionsModal;
@@ -322,9 +299,6 @@ function App() {
   const AdminGuestsModal = window.AdminGuestsModal;
   const AdminPublishSettingsModal = window.AdminPublishSettingsModal;
 
-  // Dark/light class — BOLD is dark by default; light is the inverted mode
-  const dark = tweaks.dark;
-  const modeClass = !dark ? "light" : "";
 
   // Resolve list/section content for the CURRENT VIEW (canvasMobile). Each
   // field = its per-device layer (local wins over live) if that layer defines
@@ -391,11 +365,10 @@ function App() {
   const canvasClass = "site-canvas" + (previewMobile ? " site-canvas--mobile" : "");
 
   return (
-    <div className={`theme-bold ${modeClass}`}>
+    <div>
       <div className={canvasClass} ref={canvasRef}>
-        <Variant onCTAClick={onCTAClick} form={form} admin={effectiveAdmin} />
+        <BoldVariation onCTAClick={onCTAClick} form={form} admin={effectiveAdmin} />
       </div>
-      <TweaksPanel open={tweaksOpen} tweaks={tweaks} setTweaks={setTweaks} />
       {(admin.editingText || admin.movingElements) && <SafeZoneGuides canvasRef={canvasRef} />}
       {admin.editingText && textSel &&
         <div className="scale-control scale-control--panel" dir="rtl" onMouseDown={(e) => e.preventDefault()}>

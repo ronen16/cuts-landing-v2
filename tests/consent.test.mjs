@@ -94,18 +94,17 @@ test('a lead kept for another try keeps its answer', async () => {
 });
 
 test('every form of the page has the box and the notice under its button', async () => {
-  const page = await source('src/sections-bold.jsx');
-  const forms = page.match(/<form[\s\S]*?<\/form>/g);
-  assert.equal(forms.length, 4);
-  for (const form of forms) {
-    assert.match(form, /<OffersCheckbox form=\{form\} \/>[\s\S]*type="submit"[\s\S]*<PrivacyNotice \/>/);
-  }
-  const [, notice] = page.match(/function PrivacyNotice\(\) \{\s*return \(([\s\S]*?)\);\n\}/);
-  assert.equal(words(notice), NOTICE);
+  const [form, ...more] = (await source('src/lead-form.jsx')).match(/<form[\s\S]*?<\/form>/g);
+  assert.match(form, /<OffersCheckbox form=\{form\} \/>[\s\S]*type="submit"[\s\S]*<PrivacyNotice \/>/);
+  assert.deepEqual([more, (await source('src/sections-bold.jsx')).match(/<form/)], [[], null]);
+  const notice = (await source('src/lead-form.jsx')).match(/function PrivacyNotice\(\) \{[\s\S]*?\n\}/)[0];
+  const [, policy] = notice.match(/const policy = (<a [\s\S]*?<\/a>);/);
+  const [, small] = notice.match(/return \(([\s\S]*?)\);/);
+  assert.equal(words(small.replace('{policy}', policy)), NOTICE);
 });
 
 test('nobody can edit the words apart from what is stored', async () => {
-  const [forms, editor] = [await source('src/sections-bold.jsx'), await source('src/admin.jsx')];
+  const [forms, editor] = [await source('src/lead-form.jsx'), await source('src/admin.jsx')];
   assert.match(forms, /<label className="offers" data-fixed-text>/);
   assert.match(forms, /<small className="privacy-notice" data-fixed-text>/);
   assert.match(editor, /if \(el\.closest\("\[data-fixed-text\]"\)\) return false;/);

@@ -1,12 +1,12 @@
-// Captures the hero's rendered markup so the page can paint it before React
-// exists. Run locally after any change to the hero's STRUCTURE:
+// Captures the rendered markup of the first screen, the bar and the hero under it, so the page can
+// paint it before React exists. Run locally after any change to their STRUCTURE:
 //
 //     npm run build && node tools/snapshot-hero.mjs
 //
 // The snapshot keeps its data-edit-id attributes on purpose: the build uses
-// them to pour Ronen's currently published text into it, so a published
+// them to pour the headline (src/headline.js) and the published text into it, so a new
 // headline is baked in without this ever being re-run. Only a code change to
-// the hero's shape needs a new snapshot.
+// the first screen's shape needs a new snapshot.
 // Playwright is a local-only tool: it never runs on Vercel, so it stays out of
 // package.json. Resolve it from wherever it happens to live on this machine.
 const { chromium } = await (async () => {
@@ -51,39 +51,38 @@ const port = server.address().port;
 const browser = await chromium.launch(
   process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}
 );
-const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true })).newPage();
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
+// Nothing leaves this machine: a visit of ours must not be counted by the ads' pixel.
+await context.route((url) => url.hostname !== "localhost", (route) => route.abort());
+const page = await context.newPage();
 await page.goto(`http://localhost:${port}/`, { waitUntil: "load" });
 // Wait for the hero to actually be rendered rather than trusting a timer.
 await page.waitForSelector('[data-section-id="hero"] h1', { timeout: 30000 });
 await page.waitForTimeout(3000);
 
 const html = await page.evaluate(() => {
-  const hero = document.querySelector('[data-section-id="hero"]');
-  if (!hero) return null;
-  const c = hero.cloneNode(true);
-  // data-edit-id stays — the build needs it to place the published text.
-  c.querySelectorAll("*").forEach((e) => {
-    for (const a of ["contenteditable", "spellcheck", "data-edit-original", "data-edit-original-html", "data-move-id"]) e.removeAttribute(a);
-  });
-  c.querySelectorAll("script,iframe").forEach((e) => e.remove());
-  // A placeholder must not pull the looping clip; the poster is already there.
-  c.querySelectorAll("video").forEach((v) => {
-    const img = document.createElement("img");
-    img.src = v.getAttribute("poster") || "";
-    img.alt = "";
-    img.className = v.className;
-    img.setAttribute("style", v.getAttribute("style") || "");
-    img.setAttribute("fetchpriority", "high");
-    v.replaceWith(img);
-  });
-  // This copy is scenery until React arrives — never a second hero for the
-  // heatmap, the override engine or a screen reader.
-  c.removeAttribute("data-section-id");
-  return c.outerHTML;
+  const parts = ["nav.bar", '[data-section-id="hero"] > .hero'];
+  const firstScreen = parts.map((part) => document.querySelector(part));
+  if (firstScreen.includes(null)) return null;
+  // data-edit-id is not here: the build needs it to place the headline and the published text.
+  const EDITOR_MARKS = [
+    "contenteditable", "spellcheck", "data-edit-original", "data-edit-original-html",
+    "data-move-id",
+  ];
+  return firstScreen.map((part) => {
+    const copy = part.cloneNode(true);
+    for (const el of [copy, ...copy.querySelectorAll("*")]) {
+      for (const mark of EDITOR_MARKS) el.removeAttribute(mark);
+    }
+    return copy.outerHTML;
+  }).join("");
 });
 
 await browser.close();
 server.close();
-if (!html) { console.error("✗ hero not found — snapshot NOT written"); process.exit(1); }
+if (!html) {
+  console.error("✗ the first screen was not found, snapshot NOT written");
+  process.exit(1);
+}
 await fs.writeFile(OUT, html);
 console.log(`✓ ${OUT} (${(html.length / 1024).toFixed(1)}KB, ${(html.match(/data-edit-id/g) || []).length} editable slots)`);

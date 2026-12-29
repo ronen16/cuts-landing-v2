@@ -871,6 +871,19 @@ window.useAdminMode = useAdminMode;
 
 // ---------- edit-id computation ----------
 
+// Where an edited element's id starts from. Ids saved before December 2026 start with "sec:" and
+// "root". They were counted on the page as it was then, and would land here on other elements, so
+// they no longer find any: the words they held now stand in the code.
+const SECTION_ANCHOR = "part:";
+const PAGE_ANCHOR = "page";
+
+// An edit belongs to the words it replaced: new words in the code win over it.
+function textHash(text) {
+  let h = 0;
+  for (const letter of text.trim().slice(0, 60)) h = (h * 31 + letter.charCodeAt(0)) | 0;
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
 function computeEditId(el) {
   if (!el || el.nodeType !== 1) return null;
   const root = document.getElementById("root");
@@ -881,8 +894,8 @@ function computeEditId(el) {
   const sectionAncestor = el.closest("[data-section-id]");
   const anchor = sectionAncestor || root;
   const anchorTag = sectionAncestor
-    ? `sec:${sectionAncestor.getAttribute("data-section-id")}`
-    : "root";
+    ? `${SECTION_ANCHOR}${sectionAncestor.getAttribute("data-section-id")}`
+    : PAGE_ANCHOR;
   const parts = [];
   let cur = el;
   while (cur && cur !== anchor && cur.parentElement) {
@@ -895,13 +908,8 @@ function computeEditId(el) {
     cur = parent;
   }
   const path = parts.join(">");
-  const text = (el.getAttribute("data-edit-original") || el.textContent || "").trim().slice(0, 60);
-  let h = 0;
-  for (let i = 0; i < text.length; i++) {
-    h = (h * 31 + text.charCodeAt(i)) | 0;
-  }
-  const hashHex = (h >>> 0).toString(16).padStart(8, "0");
-  return `${anchorTag}>${path}#h:${hashHex}`;
+  const text = el.getAttribute("data-edit-original") || el.textContent || "";
+  return `${anchorTag}>${path}#h:${textHash(text)}`;
 }
 
 window.__cutsComputeEditId = computeEditId;
@@ -925,7 +933,7 @@ function isLeafTextElement(el) {
   if (NON_EDITABLE_TAGS.has(el.tagName.toUpperCase())) return false;
   // Anything inside an <svg> is decorative graphics, not editable text.
   if (el.closest("svg")) return false;
-  if (el.closest(".admin-button, .admin-toolbar, .admin-modal-backdrop, .admin-modal, .tweaks-panel")) return false;
+  if (el.closest(".admin-button, .admin-toolbar, .admin-modal-backdrop, .admin-modal")) return false;
   // Legal docs (terms / privacy / accessibility) are the single source of truth
   // in legal.jsx. Never let them be captured as editable or overridden — a stale
   // override would otherwise shadow the canonical text on every publish.
@@ -1311,7 +1319,7 @@ function AdminVideosModal({ admin }) {
   const inputStyle = {
     width: "100%", padding: "7px 10px", borderRadius: 8,
     border: "1px solid rgba(255,255,255,0.18)", background: "rgba(255,255,255,0.04)",
-    color: "#fff", font: "600 12px 'FbTypograph2', system-ui, sans-serif", direction: "ltr", textAlign: "left",
+    color: "#fff", font: "600 12px var(--font)", direction: "ltr", textAlign: "left",
   };
 
   return (
@@ -1422,7 +1430,7 @@ function AdminPodcastsModal({ admin }) {
   const inputStyle = {
     width: "100%", padding: "7px 10px", borderRadius: 8,
     border: "1px solid rgba(255,255,255,0.18)", background: "rgba(255,255,255,0.04)",
-    color: "#fff", font: "600 12px 'FbTypograph2', system-ui, sans-serif", direction: "ltr", textAlign: "left",
+    color: "#fff", font: "600 12px var(--font)", direction: "ltr", textAlign: "left",
   };
 
   return (
@@ -1752,7 +1760,7 @@ function AdminGuestsModal({ admin }) {
           display: "flex", flexDirection: "column", gap: 10,
           maxHeight: "60vh", overflowY: "auto",
           // hide native scrollbar in WebKit/Firefox while keeping it usable
-          scrollbarWidth: "thin", scrollbarColor: "rgba(255,213,0,0.45) transparent",
+          scrollbarWidth: "thin", scrollbarColor: "rgba(255,222,31,0.45) transparent",
         }}>
           {items.map((g, idx) => {
             const isHidden = hidden.has(g.src);
@@ -1775,9 +1783,9 @@ function AdminGuestsModal({ admin }) {
                 }}
                 style={{
                   padding: "12px 12px",
-                  border: "1px solid " + (isDropTarget ? "rgba(255,213,0,0.7)" : "rgba(255,255,255,0.08)"),
+                  border: "1px solid " + (isDropTarget ? "rgba(255,222,31,0.7)" : "rgba(255,255,255,0.08)"),
                   borderRadius: 10,
-                  background: isDropTarget ? "rgba(255,213,0,0.06)" : "rgba(255,255,255,0.02)",
+                  background: isDropTarget ? "rgba(255,222,31,0.06)" : "rgba(255,255,255,0.02)",
                   opacity: isDragging ? 0.4 : 1,
                   cursor: "grab",
                   transition: "border-color 0.1s ease, background 0.1s ease",
@@ -2573,20 +2581,15 @@ function findElementByPath(id) {
   const pathPart = id.split("#h:")[0];
   const segments = pathPart.split(">").filter(Boolean);
   if (segments.length === 0) return null;
-  // First segment is the anchor — either "sec:<id>" or "root"
   const first = segments[0];
   let cur;
-  if (first.startsWith("sec:")) {
-    const sectionId = first.slice(4);
+  if (first.startsWith(SECTION_ANCHOR)) {
+    const sectionId = first.slice(SECTION_ANCHOR.length);
     cur = document.querySelector(`[data-section-id="${CSS.escape(sectionId)}"]`);
-    if (!cur) return null;
-  } else if (first === "root") {
+  } else if (first === PAGE_ANCHOR) {
     cur = document.getElementById("root");
   } else {
-    // Legacy id without anchor prefix — assume root-relative
-    cur = document.getElementById("root");
-    segments.unshift(""); // pad so the loop below picks up from segment 0 again
-    segments[0] = ""; // first segment is the placeholder we'll skip
+    return null;
   }
   for (let i = 1; i < segments.length; i++) {
     if (!cur) return null;
@@ -2618,7 +2621,7 @@ window.__cutsClearAllTransforms = clearAllTransforms;
 let moveDragState = null;
 
 function isInsideAdminUI(el) {
-  return !!(el && el.closest && el.closest(".admin-button, .admin-toolbar, .admin-modal, .admin-modal-backdrop, .tweaks-panel, .scale-control"));
+  return !!(el && el.closest && el.closest(".admin-button, .admin-toolbar, .admin-modal, .admin-modal-backdrop, .scale-control"));
 }
 
 function pickMoveTarget(start) {

@@ -12,23 +12,17 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <title>Cuts | אולפן פודקאסטים בפתח תקווה</title>
 <meta name="description" content="אולפן פודקאסטים בפתח תקווה עם הפקה מלאה: צילום, עריכה, קליפים לרשתות והפצה. בונים לכם נכס אמון שמביא לקוחות אליכם, בלי לרדוף אחרי אף אחד." />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- The Vimeo player mounts a beat after window load, so a dns-prefetch is
-     enough — preconnects here held sockets open through the critical path. -->
+<!-- The Vimeo player opens only when a video is pressed, so a dns-prefetch is
+     enough: preconnects here held sockets open through the critical path. -->
 <link rel="dns-prefetch" href="https://player.vimeo.com">
-<!-- Fonts CSS loads async (media=print until ready): the page paints with the
-     system fallback instead of waiting ~1.9s on the fonts request. Rubik and
-     JetBrains Mono were dropped — nothing rendered ever used them. -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Assistant:wght@300;400;500;600;700;800&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Assistant:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Assistant:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<!-- The brand fonts are what shifted the hero: they arrived after first
-     paint, so every line re-flowed once. Preloading them lands the text
-     in its final shape the first time it is drawn. -->
-<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/FbTypograph2-Regular.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/FbTypograph2-Bold.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/FbTypograph2-Black.woff2">
+<!-- Preloaded so the first drawing already has the text in its final shape. -->
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/Reisinger-Michal-Regular.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/Reisinger-Michal-Bold.woff2">
+<!-- The room on the first screen, as Hero asks for it. A phone finds its own in the first screen that
+     is painted before React; a wide screen would learn of it only from React. -->
+<link rel="preload" as="image" type="image/webp" media="(min-width: 601px)" fetchpriority="high"
+  imagesrcset="assets/studio/room-wide-960.webp 960w, assets/studio/room-wide-1440.webp 1440w, assets/studio/room-wide-1920.webp 1920w, assets/studio/room-wide-2786.webp 2786w"
+  imagesizes="calc(130vh - 94px)">
 <link rel="stylesheet" href="styles.css?v=2" />
 
 <!-- Meta Pixel -->
@@ -48,6 +42,7 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=646207438565937&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel -->
+  <script src="src/headline.js"></script>
   <script src="src/audience.js"></script>
 </head>
 <body>
@@ -58,10 +53,11 @@ src="https://www.facebook.com/tr?id=646207438565937&ev=PageView&noscript=1"
   <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 
   <script type="text/babel" src="src/primitives.jsx"></script>
+  <script type="text/babel" src="src/lead-form.jsx"></script>
+  <script type="text/babel" src="src/clips.jsx"></script>
+  <script type="text/babel" src="src/guests.jsx"></script>
+  <script type="text/babel" src="src/offer.jsx"></script>
   <script type="text/babel" src="src/sections-bold.jsx"></script>
-  <script type="text/babel" src="src/sections-editorial.jsx"></script>
-  <script type="text/babel" src="src/sections-cinematic.jsx"></script>
-  <script type="text/babel" src="src/tweaks.jsx"></script>
   <script type="text/babel" src="src/admin.jsx"></script>
   <script type="text/babel" src="src/accessibility.jsx"></script>
   <script type="text/babel" src="src/legal.jsx"></script>

@@ -27,7 +27,7 @@ test('nothing a page asks for is turned off', async () => {
   const off = (await everyAnswer()).get('Permissions-Policy').split(', ').map((one) => one.replace('=()', ''));
   const sources = (await readdir(new URL('src/', ROOT))).map((name) => `src/${name}`);
   for (const name of [...sources, 'heatmap-viewer.html']) {
-    for (const [, asked] of (await read(name)).matchAll(/\ballow="([^"]+)"/g)) {
+    for (const [, asked] of (await read(name)).matchAll(/\b(?:allow=|_ALLOW =\s*)"([^"]+)"/g)) {
       for (const feature of asked.split(/;\s*/)) assert.ok(!off.includes(feature), `${name}: ${feature}`);
     }
   }
