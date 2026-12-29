@@ -15,6 +15,8 @@ const A11Y_DEFAULT = {
   stopAnim: false,
 };
 
+// Contrast and light clear every ground of the page, so what a ground alone said (a button, a ticked
+// box, a bar) gets a line or keeps its fill, and the windows over the page stay solid.
 const A11Y_CSS = `
 html.a11y-grayscale { filter: grayscale(1) !important; }
 html.a11y-invert { filter: invert(1) hue-rotate(180deg) !important; }
@@ -22,31 +24,35 @@ html.a11y-invert img, html.a11y-invert video, html.a11y-invert iframe { filter: 
 html.a11y-contrast body { background: #000 !important; color: #fff !important; }
 html.a11y-contrast body *:not(img):not(picture):not(video):not(iframe):not(svg):not(svg *):not(path) {
   background-color: transparent !important;
-  background-image: none !important;
   color: #fff !important;
   border-color: #fff !important;
-  text-shadow: none !important;
-  box-shadow: none !important;
 }
-html.a11y-contrast a, html.a11y-contrast a * { color: #ffe600 !important; }
-html.a11y-light body { background: #fff !important; color: #111 !important; }
+html.a11y-contrast a, html.a11y-contrast a * { color: #FFDE1F !important; }
+html.a11y-light body { background: #fff !important; color: #141210 !important; }
 html.a11y-light body *:not(img):not(picture):not(video):not(iframe):not(svg):not(svg *):not(path) {
   background-color: transparent !important;
-  background-image: none !important;
-  color: #111 !important;
-  border-color: #888 !important;
-  text-shadow: none !important;
-  box-shadow: none !important;
+  color: #141210 !important;
+  border-color: #808080 !important;
 }
-html.a11y-light a, html.a11y-light a * { color: #0044cc !important; }
-html.a11y-light .a11y-panel, html.a11y-light .a11y-panel *,
-html.a11y-contrast .a11y-panel, html.a11y-contrast .a11y-panel * {
-  background-color: #121212 !important; color: #fff !important;
+html.a11y-light a { text-decoration: underline !important; }
+html:is(.a11y-contrast, .a11y-light) .btn { border: 2px solid currentColor !important; }
+html:is(.a11y-contrast, .a11y-light) .prices__bar { background-color: currentColor !important; }
+html:is(.a11y-contrast, .a11y-light) :is(.terms, .offers) input::before { border-color: currentColor; }
+html.a11y-contrast .legal-backdrop { background-color: #000 !important; }
+html.a11y-light .legal-backdrop { background-color: #fff !important; }
+html:is(.a11y-contrast, .a11y-light) .a11y-panel,
+html:is(.a11y-contrast, .a11y-light) .a11y-panel * {
+  background-color: #1B1B1B !important; color: #fff !important; border-color: #808080 !important;
 }
-html.a11y-light .a11y-fab, html.a11y-contrast .a11y-fab { background: #FFD500 !important; color: #0A0A0A !important; }
-html.a11y-links a { text-decoration: underline !important; outline: 2px solid #ffd500 !important; outline-offset: 2px; }
+html:is(.a11y-contrast, .a11y-light) .a11y-row.is-on .a11y-row__dot {
+  background-color: #FFDE1F !important; border-color: #FFDE1F !important;
+}
+html:is(.a11y-contrast, .a11y-light) .a11y-fab {
+  background-color: #FFDE1F !important; color: #272727 !important; border-color: #272727 !important;
+}
+html.a11y-links a { text-decoration: underline !important; outline: 2px solid currentColor !important; outline-offset: 2px; }
 html.a11y-headings h1, html.a11y-headings h2, html.a11y-headings h3, html.a11y-headings h4 {
-  outline: 2px dashed #ffd500 !important; outline-offset: 3px;
+  outline: 2px solid currentColor !important; outline-offset: 3px;
 }
 html.a11y-readable body, html.a11y-readable body * {
   font-family: Arial, "Helvetica Neue", Helvetica, sans-serif !important;
@@ -54,7 +60,7 @@ html.a11y-readable body, html.a11y-readable body * {
   line-height: 1.7 !important;
 }
 html.a11y-bigcursor, html.a11y-bigcursor * {
-  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><path d='M6 4 L6 40 L16 30 L22 44 L28 41 L22 28 L36 28 Z' fill='%23ffd500' stroke='%23000' stroke-width='2'/></svg>") 6 4, auto !important;
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><path d='M6 4 L6 40 L16 30 L22 44 L28 41 L22 28 L36 28 Z' fill='%23FFDE1F' stroke='%23272727' stroke-width='2'/></svg>") 6 4, auto !important;
 }
 html.a11y-stopanim *, html.a11y-stopanim *::before, html.a11y-stopanim *::after {
   animation: none !important;

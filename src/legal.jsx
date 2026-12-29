@@ -129,6 +129,7 @@ const LEGAL_DOCS = {
 
 function LegalModal() {
   const [doc, setDoc] = React.useState(null);
+  const closeButton = React.useRef(null);
 
   React.useEffect(() => {
     const onOpen = (e) => {
@@ -147,8 +148,14 @@ function LegalModal() {
   React.useEffect(() => {
     if (!doc) return;
     const prev = document.body.style.overflow;
+    const opener = document.activeElement;
     document.body.style.overflow = "hidden"; // stop the page behind from scrolling/jumping
-    return () => { document.body.style.overflow = prev; };
+    // A keyboard goes into the window, and back to the link it came from.
+    closeButton.current.focus();
+    return () => {
+      document.body.style.overflow = prev;
+      if (opener && opener.focus) opener.focus({ preventScroll: true });
+    };
   }, [doc]);
 
   if (!doc) return null;
@@ -166,12 +173,13 @@ function LegalModal() {
           <h2 className="legal-modal__title">{d.title}</h2>
           <button
             type="button"
+            ref={closeButton}
             className="legal-modal__close"
             aria-label="סגירה"
             onClick={() => setDoc(null)}>✕</button>
         </div>
         <div className="legal-modal__body">
-          <p className="legal-modal__updated">{d.updated}</p>
+          <p className="legal-modal__p">{d.updated}</p>
           {d.sections.map((s, i) => (
             <div key={i}>
               <h3 className="legal-modal__h">{s.h}</h3>
@@ -211,6 +219,8 @@ if (!window.__cutsLegalDelegated) {
     const trigger = e.target.closest && e.target.closest("[data-legal-open]");
     if (!trigger) return;
     e.preventDefault();
+    // Safari gives a pressed link no focus, and closing the window returns to whoever had it.
+    trigger.focus({ preventScroll: true });
     window.openLegal(trigger.getAttribute("data-legal-open"));
   }, true);
 }
