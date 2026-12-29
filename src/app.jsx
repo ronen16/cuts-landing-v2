@@ -276,7 +276,7 @@ function App() {
     window.__cutsEditingText = admin.editingText;
   }, [admin.editingText, admin.draggingSections, admin.movingElements]);
 
-  const onCTAClick = React.useCallback(() => scrollToId("#cta"), []);
+  const onCTAClick = React.useCallback((e) => scrollToNextForm(e.currentTarget), []);
 
   // The accessibility widget and the legal modal are attached to window by
   // scripts that now load after first paint, so their globals are undefined

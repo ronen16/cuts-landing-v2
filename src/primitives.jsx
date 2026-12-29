@@ -305,6 +305,16 @@ function scrollToId(id) {
   if (el) el.scrollIntoView();
 }
 
+// The first form after the pressed button, and the page's last one when none follows. It goes by
+// the button's place and not by the scroll, so a press that is answered twice lands once.
+function scrollToNextForm(button) {
+  const forms = [...document.querySelectorAll(".lead")];
+  const next = forms.find((form) =>
+    button.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING) || forms.pop();
+  if (next) next.closest("section").scrollIntoView();
+}
+window.__cutsNextForm = scrollToNextForm;
+
 // iOS Safari cancels the synthesized click when the tapped button's DOM is
 // replaced (by our content-override script / React) between touchstart and
 // touchend — the "tap 3x fast" bug. touchend fires BEFORE that cancellation,
@@ -331,7 +341,7 @@ function tapHandlers(fn) {
   };
 }
 
-// Outside a form it leads to the last one. interactions.js does the same for a press React missed.
+// Outside a form it leads to the next one. interactions.js does the same for a press React missed.
 function MainButton({ onPress, className, children }) {
   return (
     <button

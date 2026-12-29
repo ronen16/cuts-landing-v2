@@ -6,14 +6,13 @@
   // React's synthetic onClick may not fire reliably on iOS WKWebView when
   // the override system rewrites innerHTML of parent elements (disconnects
   // React fibers). This native delegated handler catches clicks on CTA
-  // buttons that live OUTSIDE forms and scrolls to #cta directly.
+  // buttons that live OUTSIDE forms and scrolls to the next form directly.
   document.addEventListener("click", function (e) {
     var btn = e.target.closest && e.target.closest(".btn-primary");
     if (!btn) return;
     // Form submit buttons are handled by native <form> submission — skip them.
     if (btn.closest("form")) return;
-    var target = document.querySelector("#cta");
-    if (target) target.scrollIntoView();
+    if (window.__cutsNextForm) window.__cutsNextForm(btn);
   }, false);
 
   // --- On-screen tap diagnostic (only with ?diag=1) ---

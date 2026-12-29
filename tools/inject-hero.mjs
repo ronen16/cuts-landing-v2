@@ -101,7 +101,7 @@ function honour(sel,act,tries){var el=document.querySelector(sel);
 if(el){act(el);return}if(tries>0)setTimeout(function(){honour(sel,act,tries-1)},120)}
 function swap(){var r=document.getElementById("root");
 if(!r||!r.children.length)return;p.remove();o.disconnect();
-if(window.__cutsWantsCTA)honour("#cta",function(e){e.scrollIntoView()},25);
+if(window.__cutsWantsCTA)honour(".lead",function(e){e.closest("section").scrollIntoView()},25);
 }
 var o=new MutationObserver(swap);
 // React's scripts are deferred, so it may have drawn the page before this event. Look once, not

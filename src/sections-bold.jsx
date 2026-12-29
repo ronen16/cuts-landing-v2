@@ -18,7 +18,7 @@ function Hero({ onCTAClick }) {
         <MainButton onPress={onCTAClick}>אני רוצה תוכן שבונה אמון</MainButton>
         <p className="hero__small dotted">
           <span>אין שיחת מכירה לוחצת</span>
-          <span>30 דקות, ללא עלות</span>
+          <span>שיחת אבחון של 30 דקות, ללא עלות</span>
           <span>נחזור אליכם בהקדם</span>
         </p>
       </div>
