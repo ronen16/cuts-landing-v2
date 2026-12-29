@@ -501,6 +501,8 @@
     if (!target || !target.tagName || !FIELD_TAGS[target.tagName]) return null;
     if (target.tagName === "INPUT" && NON_FIELD_TYPES[target.type]) return null;
     if (!target.closest || !target.closest("form")) return null;
+    // A free choice, not a step of the form: ticked or empty, nobody gave up on it.
+    if (target.name === "offers") return null;
     return target;
   }
 
