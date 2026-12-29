@@ -367,7 +367,7 @@ img { display: block; max-width: 100%; }
 @container canvas (min-width: 901px) {
   .bar__links { display: flex; gap: 28px; }
   .hero {
-    grid-template: minmax(0, 1fr) / minmax(0, clamp(440px, 39cqw, 640px)) minmax(0, 1fr);
+    grid-template: minmax(0, 1fr) / minmax(0, clamp(440px, 41.5cqw, 660px)) minmax(0, 1fr);
     column-gap: 56px;
     min-height: min(calc(var(--fold) - var(--bar)), 64cqw);
     padding-inline-start: max(20px, calc((100cqw - var(--wrap)) / 2 + 20px));
